@@ -33,7 +33,7 @@ test("renders development preview metadata", async () => {
   const html = await response.text();
   assert.match(html, developmentPreviewMeta);
   assert.match(html, /Конструктор исследования/i);
-  assert.match(html, /От идеи/);
+  assert.match(html, /Параметры проекта/);
   assert.match(html, /Аудит готовности/);
 });
 
@@ -58,15 +58,12 @@ test("serves the research workflow without a server error", async () => {
     "Отчёт и защита",
     "Аудит готовности",
     "Справочник",
-    "психфак МГУ",
-    "Научный сектор психологии",
+    "Научный сектор",
     "Приватная сессия",
-    "Четыре смысловых этапа",
-    "Следующие действия",
-    "Быстрый старт",
-    "Стресс-рецензия",
-    "Быстрый переход",
+    "Параметры проекта",
+    "Следующее действие",
     "Радар проекта",
+    "Локальное хранение",
     "spw · @speway",
   ]) {
     assert.match(html, new RegExp(label, "i"));
@@ -74,7 +71,7 @@ test("serves the research workflow without a server error", async () => {
   assert.doesNotMatch(html, /НИУ ВШЭ|hse\.ru/i);
   assert.doesNotMatch(html, /протокол(?:а)? № 3 от 28\.09\.2023/i);
   assert.match(html, /Ψ/);
-  assert.match(html, /Запрещено основывать работу/);
+  assert.match(html, /Не используйте формулировки и решения без проверки/);
 });
 
 test("выдерживает всплеск из 150 одновременных SSR-запросов", async () => {

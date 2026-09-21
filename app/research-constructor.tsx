@@ -19,7 +19,6 @@ import {
   HeartHandshake,
   EyeOff,
   Info,
-  Layers3,
   LayoutDashboard,
   LibraryBig,
   ListChecks,
@@ -645,8 +644,6 @@ export default function ResearchConstructor() {
     recruitmentRisk.base.weeks <= 52 && project.expectedInvalidRate <= 40,
   ];
   const feasibility = Math.round(feasibilityChecks.filter(Boolean).length / feasibilityChecks.length * 100);
-  const reviewAnswers = reviewerQuestions.filter((item) => filled(project.reviewResponses[item.id] || "")).length;
-  const researchBrief = `${project.topic || "Тема пока не сформулирована"}. ${project.question ? `Вопрос: ${project.question}` : "Сначала зафиксируйте один исследовательский вопрос."} ${project.designRationale ? `Дизайн: ${project.designRationale}` : "Затем обоснуйте дизайн через вопрос, а не удобство."}`;
   const traceNodes = [
     { id: "question", label: "Вопрос", detail: "Один вопрос, на который отвечают данные", ok: filled(project.question), step: "logic" as StepId },
     { id: "theory", label: "Механизм", detail: "Теория объясняет ожидаемую связь", ok: filled(project.theory) && filled(project.problem), step: "evidence" as StepId },
@@ -849,11 +846,7 @@ export default function ResearchConstructor() {
             <button className="icon-button" disabled={!historyState.undo} onClick={undo} title="Отменить изменение" aria-label="Отменить изменение"><Undo2 size={17} /></button>
             <button className="icon-button" disabled={!historyState.redo} onClick={redo} title="Вернуть изменение" aria-label="Вернуть изменение"><Redo2 size={17} /></button>
           </div>
-          <button className="button button--ghost command-button" onClick={() => setCommandOpen(true)}><Command size={17} /> Быстрый переход <kbd>Ctrl K</kbd></button>
-          <button className="button button--ghost radar-button" onClick={() => setLabOpen(true)}><Gauge size={17} /> Радар проекта</button>
           <button className="button button--ghost" onClick={() => setKnowledgeOpen(true)}><LibraryBig size={17} /> Справочник</button>
-          <button className={privateSession ? "button button--private" : "button button--ghost"} onClick={togglePrivateSession}><LockKeyhole size={17} /> {privateSession ? "Сохранить локально" : "Приватная сессия"}</button>
-          <button className="button button--ghost privacy-shield-button" onClick={() => setPrivacyShield(true)}><EyeOff size={17} /> Скрыть экран</button>
           <button className="button button--ink" onClick={exportDocx}><Download size={17} /> Скачать DOCX</button>
         </div>
       </header>
@@ -879,96 +872,52 @@ export default function ResearchConstructor() {
         <div className="sidebar__tools">
           <button onClick={() => { setMobileOpen(false); setCommandOpen(true); }}><Command size={16} /> Быстрый переход</button>
           <button onClick={() => { setMobileOpen(false); setLabOpen(true); }}><Gauge size={16} /> Радар проекта</button>
-          <button onClick={() => importRef.current?.click()}><Upload size={16} /> Импорт JSON</button>
-          <button onClick={exportJson}><FileJson size={16} /> Полная резервная копия</button>
-          <button onClick={exportSafeJson}><ShieldCheck size={16} /> Безопасная копия</button>
-          <button onClick={togglePrivateSession}><LockKeyhole size={16} /> {privateSession ? "Включить автосохранение" : "Приватная сессия"}</button>
-          <button onClick={() => { setMobileOpen(false); setPrivacyShield(true); }}><EyeOff size={16} /> Скрыть содержимое</button>
-          <button onClick={resetProject}><Trash2 size={16} /> Удалить данные проекта</button>
+          <details className="sidebar-more">
+            <summary><ShieldCheck size={16} /> Файлы и приватность</summary>
+            <div>
+              <button onClick={() => importRef.current?.click()}><Upload size={16} /> Импорт JSON</button>
+              <button onClick={exportJson}><FileJson size={16} /> Резервная копия</button>
+              <button onClick={exportSafeJson}><ShieldCheck size={16} /> Копия без личных полей</button>
+              <button onClick={togglePrivateSession}><LockKeyhole size={16} /> {privateSession ? "Включить сохранение" : "Приватная сессия"}</button>
+              <button onClick={() => { setMobileOpen(false); setPrivacyShield(true); }}><EyeOff size={16} /> Скрыть содержимое</button>
+              <button className="danger-action" onClick={resetProject}><Trash2 size={16} /> Удалить проект</button>
+            </div>
+          </details>
           <input ref={importRef} type="file" accept="application/json" onChange={importJson} hidden />
         </div>
       </aside>
       {mobileOpen && <button className="scrim" onClick={() => setMobileOpen(false)} aria-label="Закрыть меню" />}
 
-      <main className="workspace">
+      <main className={`workspace ${active === "overview" ? "workspace--overview" : ""}`}>
         <div className="workspace__main">
           {active !== "overview" && <div className="orientation-strip"><div><span>Сейчас: {steps.find((step) => step.id === active)?.label}</span><strong>{routeDescription(active)}</strong></div><button onClick={() => setLabOpen(true)}>Проверить связи <Gauge size={15} /></button></div>}
           {active === "overview" && (
             <>
-              <section className="hero">
-                <div className="hero__copy">
-                  <span className="eyebrow eyebrow--light">Рабочая среда · 01</span>
-                  <h1>От идеи — к исследованию, которое выдержит вопросы.</h1>
-                  <p>Соберите логику работы, дизайн, выборку, инструменты и план анализа в одном месте. Конструктор не пишет исследование за вас — он помогает не оставить в нём дыр.</p>
-                  <button className="button button--amber" onClick={() => go("logic")}>Начать с логики <ArrowRight size={18} /></button>
-                </div>
-                <div className="hero__visual" aria-hidden="true">
-                  <div className="orbit orbit--one" /><div className="orbit orbit--two" />
-                  <span className="hero__psi">Ψ</span>
-                  <div className="hero__score"><b>{readiness}</b><span>%</span><small>готовности</small></div>
-                  <span className="hero__tag hero__tag--a">вопрос</span><span className="hero__tag hero__tag--b">метод</span><span className="hero__tag hero__tag--c">вывод</span>
-                </div>
+              <section className="overview-head">
+                <div><span className="eyebrow">Текущий проект</span><h1>{project.title || "Исследование без названия"}</h1><p>План исследования: логика, метод, процедура, анализ и границы вывода.</p></div>
+                <div className="overview-readiness" aria-label={`Заполнено ${readiness}%`}><strong>{readiness}%</strong><span>{done} из {audit.length} контрольных точек</span><div className="progress"><i style={{ width: `${readiness}%` }} /></div></div>
               </section>
-              <section className="content-section research-deck">
-                <SectionHead eyebrow="Навигатор" title="Сразу видно, где проект держится, а где трещит" text="Четыре этапа оцениваются отдельно. Поэтому общий процент больше не прячет провал в логике, реализуемости или этике." />
-                <div className="research-deck__grid">
-                  <div className="health-board">
-                    <div className="health-board__head"><div><span>Каркас</span><strong>{readiness}%</strong></div><div><span>Реализуемость</span><strong>{feasibility}%</strong></div><div><span>Стресс-рецензия</span><strong>{reviewAnswers}/{reviewerQuestions.length}</strong></div></div>
-                    <div className="phase-health">{phaseHealth.map((phase, index) => <button key={phase.title} onClick={() => go(phase.ids[0])}><span>0{index + 1}</span><div><strong>{phase.title}</strong><small>{phase.complete} из {phase.total} точек</small></div><b>{phase.score}%</b><i><em style={{ width: `${phase.score}%` }} /></i></button>)}</div>
-                  </div>
-                  <div className="next-board">
-                    <span className="eyebrow eyebrow--light">Следующие действия</span>
-                    <h3>{nextActions.length ? "Не распыляйтесь: закройте эти три разрыва" : "Каркас заполнен — переходите к жёсткой проверке"}</h3>
-                    <div>{nextActions.length ? nextActions.map((item, index) => <button key={item.label} onClick={() => go(item.step)}><b>{index + 1}</b><span><strong>{item.label}</strong><small>{steps.find((step) => step.id === item.step)?.label}</small></span><ArrowRight size={17} /></button>) : <button onClick={() => go("audit")}><b>✓</b><span><strong>Открыть стресс-рецензию</strong><small>Альтернативы, устойчивость и границы вывода</small></span><ArrowRight size={17} /></button>}</div>
-                  </div>
-                </div>
-                <div className="live-brief"><div><span className="eyebrow">Живое резюме</span><p>{researchBrief}</p></div><button className="button button--ghost" onClick={async () => { await navigator.clipboard.writeText(researchBrief); notify("Краткое резюме скопировано"); }}><Copy size={16} /> Копировать</button></div>
-                <button className="radar-launch" onClick={() => setLabOpen(true)}><span><Gauge size={22} /></span><div><small>Новый инструмент</small><strong>Открыть исследовательский радар</strong><p>Проверить цепочку вывода, сроки набора и историю решений в одном месте.</p></div><ArrowRight /></button>
-              </section>
-              <section className="content-section quick-start">
-                <SectionHead eyebrow="Быстрый старт" title="Начните со структуры, а не с пустого экрана" text="Сценарий не пишет содержание за вас. Он выставляет согласованный маршрут, тип дизайна, основу анализа и объём планирования." />
-                <div className="template-grid">{projectTemplates.map((template, index) => <button key={template.id} onClick={() => applyTemplate(template)}><span><b>{String(index + 1).padStart(2, "0")}</b>{template.label}</span><strong>{template.title}</strong><p>{template.description}</p><small>Создать новый каркас <ArrowRight size={14} /></small></button>)}</div>
-                <div className="template-warning"><ShieldCheck size={18} /><p>Шаблон заменяет текущий проект только после предупреждения. Перед заменой можно скачать полную резервную копию.</p></div>
-              </section>
-              <section className="content-section">
-                <SectionHead eyebrow="Паспорт" title="Сначала зафиксируйте рамку" text="Эти данные попадут в экспорт и помогут не потерять масштаб работы." />
-                <div className="pathway-grid">
-                  {researchPathways.map((pathway) => <button key={pathway.id} className={project.pathway === pathway.id ? "pathway-card pathway-card--active" : "pathway-card"} onClick={() => update("pathway", pathway.id)}><span>{project.pathway === pathway.id ? <Check size={15} /> : <Layers3 size={15} />}</span><strong>{pathway.title}</strong><p>{pathway.question}</p><small>{pathway.output}</small></button>)}
-                </div>
-                <div className="form-card form-grid">
+              <section className="content-section overview-workspace">
+                <div className="overview-form">
+                  <SectionHead eyebrow="Паспорт" title="Параметры проекта" text="Задайте формат и область. Содержательная работа начинается в разделе «Логика исследования»." />
+                  <div className="form-card form-grid">
                   <Field label="Рабочее название" wide><input value={project.title} onChange={(e) => update("title", e.target.value)} /></Field>
+                  <Field label="Подход"><select value={project.pathway} onChange={(e) => update("pathway", e.target.value)}>{researchPathways.map((pathway) => <option key={pathway.id} value={pathway.id}>{pathway.title}</option>)}</select></Field>
                   <Field label="Формат проекта"><select value={project.level} onChange={(e) => update("level", e.target.value)}><option>Исследовательский проект</option><option>Курсовая работа</option><option>ВКР бакалавра</option><option>Курсовая работа магистра</option><option>Магистерская диссертация</option><option>Статья</option><option>Пилотное исследование</option><option>Самостоятельный проект</option></select></Field>
                   <Field label="Профиль проверки" hint="Меняет рекомендации, но не научные факты"><select value={project.requirementProfile} onChange={(e) => update("requirementProfile", e.target.value as TopicProfile)}><option value="universal">Универсальная исследовательская логика</option><option value="msu-branch">Учебная работа · ТФ МГУ</option><option value="article">Научная статья</option></select></Field>
                   <Field label="Область психологии"><select value={project.field} onChange={(e) => update("field", e.target.value)}><option>Общая психология</option><option>Социальная психология</option><option>Психология личности</option><option>Психология развития</option><option>Организационная психология</option><option>Клиническая психология</option><option>Психофизиология</option><option>Психометрика</option><option>Междисциплинарное исследование</option></select></Field>
                   <Field label="Срок"><input type="date" value={project.deadline} onChange={(e) => update("deadline", e.target.value)} /></Field>
                   <Field label="Научный руководитель"><input placeholder="Фамилия, имя, степень — если есть" value={project.supervisor} onChange={(e) => update("supervisor", e.target.value)} /></Field>
+                  </div>
+                  <details className="template-picker"><summary>Создать новый проект по шаблону</summary><div>{projectTemplates.map((template) => <button key={template.id} onClick={() => applyTemplate(template)}><strong>{template.label}</strong><span>{template.description}</span><ArrowRight size={15} /></button>)}</div></details>
                 </div>
-              </section>
-              <section className="content-section">
-                <div className="section-head section-head--row"><div><span className="eyebrow">Маршрут</span><h2>Четыре смысловых этапа</h2></div><p>{done} из {audit.length} контрольных точек закрыто</p></div>
-                <div className="phase-grid">{workflowPhases.map((phase, index) => <button key={phase.title} onClick={() => go(phase.ids[0])}><span>0{index + 1}</span><strong>{phase.title}</strong><p>{phase.text}</p><small>{phase.ids.map((id) => steps.find((step) => step.id === id)?.short).join(" · ")}</small><ArrowRight /></button>)}</div>
-                <div className="subsection-head"><div><span className="eyebrow">Точные действия</span><h3>Рабочие блоки</h3></div></div>
-                <div className="route-grid">
-                  {steps.slice(1).map((step, index) => { const Icon = step.icon; return <button key={step.id} className="route-card" onClick={() => go(step.id)}><span>{String(index + 2).padStart(2, "0")}</span><Icon /><strong>{step.label}</strong><p>{routeDescription(step.id)}</p><ArrowRight size={18} /></button>; })}
-                </div>
-              </section>
-              <section className="branch-profile">
-                <div><span className="eyebrow eyebrow--light">Учебный профиль</span><h2>Оформление без канцелярской стены</h2><p>Локальные ориентиры Ташкентского филиала вынесены в отдельный режим. Они помогают собрать учебную работу, но не подменяют общую исследовательскую логику и не навязываются самостоятельным проектам.</p></div>
-                <button className="button button--amber" onClick={() => { setKnowledgeTab("branch"); setKnowledgeOpen(true); }}>Посмотреть ориентиры <ArrowRight size={17} /></button>
-                <small>Актуальную форму сдачи и спорные детали подтверждает научный руководитель.</small>
-              </section>
-              <section className="principles">
-                <div><Sparkles /><span className="eyebrow">Методологическая основа</span><h2>Психологическое исследование — система содержательных решений</h2><p>Каркас опирается на традиции факультета психологии МГУ: предметность психологического объяснения, связь теории и эмпирической проверки, анализ деятельности, развития и механизмов психики.</p></div>
-                <ol><li><b>01</b><span><strong>От предмета — к методу</strong>Метод и статистика выбираются после определения психологической проблемы.</span></li><li><b>02</b><span><strong>Теория → механизм → показатель</strong>Операционализация должна сохранять смысл конструкта, а не только давать число.</span></li><li><b>03</b><span><strong>Единство объяснения и проверки</strong>Данные проверяют содержательную гипотезу; ограничения определяют силу вывода.</span></li></ol>
-              </section>
-              <section className="reference-shelf">
-                <div className="section-head section-head--row"><div><span className="eyebrow">Основания и сверка</span><h2>МГУ — методологическое ядро, стандарты — контроль полноты</h2></div><p>Регламент кафедры и решение научного руководителя имеют приоритет.</p></div>
-                <div className="reference-grid">
-                  <a href="https://istina.msu.ru/publications/book/509770/" target="_blank" rel="noreferrer"><span>Психфак МГУ</span><strong>Методологические основы психологии</strong><p>Т. В. Корнилова и С. Д. Смирнов: предмет, принципы, критерии научности и психологическое объяснение.</p><ArrowRight /></a>
-                  <a href="https://istina.msu.ru/publications/book/509830/" target="_blank" rel="noreferrer"><span>Экспериментальная школа МГУ</span><strong>Экспериментальная психология: практикум</strong><p>Связь предмета исследования, гипотез, экспериментального контроля, методических подходов и вывода.</p><ArrowRight /></a>
-                  <a href="https://apastyle.apa.org/jars" target="_blank" rel="noreferrer"><span>Полнота отчёта</span><strong>APA JARS</strong><p>Стандарты описания количественных, качественных и смешанных исследований.</p><ArrowRight /></a>
-                  <a href="https://help.osf.io/article/330-welcome-to-registrations" target="_blank" rel="noreferrer"><span>Открытая наука</span><strong>OSF Preregistration</strong><p>Шаблоны для фиксации гипотез, методов и анализа до начала исследования.</p><ArrowRight /></a>
-                </div>
+                <aside className="overview-next">
+                  <span className="eyebrow">Следующее действие</span>
+                  {nextActions[0] ? <button className="primary-next" onClick={() => go(nextActions[0].step)}><span>{steps.find((step) => step.id === nextActions[0].step)?.label}</span><strong>{nextActions[0].label}</strong><ArrowRight size={18} /></button> : <button className="primary-next" onClick={() => go("audit")}><span>Аудит готовности</span><strong>Проверить связность и ограничения</strong><ArrowRight size={18} /></button>}
+                  <div className="phase-list">{phaseHealth.map((phase, index) => <button key={phase.title} onClick={() => go(phase.ids[0])}><b>{String(index + 1).padStart(2, "0")}</b><span><strong>{phase.title}</strong><small>{phase.text}</small></span><em>{phase.score}%</em></button>)}</div>
+                  <button className="quiet-tool" onClick={() => setLabOpen(true)}><Gauge size={17} /><span><strong>Радар проекта</strong><small>Связность, набор и журнал решений</small></span><ArrowRight size={16} /></button>
+                  <div className="local-note"><ShieldCheck size={18} /><p><b>Локальное хранение.</b> Не вводите сюда данные участников.</p></div>
+                </aside>
               </section>
             </>
           )}
@@ -992,7 +941,7 @@ export default function ResearchConstructor() {
           </div>
         </div>
 
-        <aside className="inspector">
+        {active !== "overview" && <aside className="inspector">
           <div className="inspector__sticky">
             <span className="eyebrow">Контроль качества</span>
             <div className="inspector__score"><strong>{readiness}%</strong><div className="progress"><i style={{ width: `${readiness}%` }} /></div><span>{done} / {audit.length}</span></div>
@@ -1003,11 +952,11 @@ export default function ResearchConstructor() {
             <hr />
             <div className="privacy-note"><ShieldCheck size={20} /><p><b>Локальный режим</b>Проект хранится только в вашем браузере. Данные участников сюда не вводите.</p></div>
           </div>
-        </aside>
+        </aside>}
       </main>
 
       <nav className="mobile-phase-nav" aria-label="Этапы проекта">{workflowPhases.map((phase) => <button key={phase.title} className={phase.ids.includes(active) ? "active" : ""} onClick={() => go(phase.ids[0])}><span>{phase.title}</span></button>)}</nav>
-      <footer className="site-footer"><div className="footer-identity"><span className="footer-psi">Ψ</span><div><b>Конструктор исследования</b><p>Психологическая методология, проектирование и проверка связности.</p></div></div><div className="footer-links"><span>Экосистема</span><a href="https://psy-msutf.vercel.app/ru" target="_blank" rel="noreferrer">Научный сектор психологии <ArrowRight size={14} /></a><a href="https://t.me/psy_msutf" target="_blank" rel="noreferrer">Telegram · @psy_msutf <ArrowRight size={14} /></a></div><div className="footer-author"><span>Создатель</span><a href="https://t.me/speway" target="_blank" rel="noreferrer">spw · @speway <ArrowRight size={14} /></a><small>Ташкентский филиал МГУ · 2026</small></div><strong className="footer-warning">Запрещено основывать работу на созданных вами здесь заметках, формулировках и решениях или использовать их без проверки и одобрения научного руководителя. Это не улучшит работу — только повысит риск методологических ошибок и сделает хуже прежде всего вам.</strong></footer>
+      <footer className="site-footer"><div className="footer-identity"><span className="footer-psi">Ψ</span><b>Конструктор исследования</b></div><div className="footer-links"><a href="https://psy-msutf.vercel.app/ru" target="_blank" rel="noreferrer">Научный сектор</a><a href="https://t.me/psy_msutf" target="_blank" rel="noreferrer">@psy_msutf</a><a href="https://t.me/speway" target="_blank" rel="noreferrer">spw · @speway</a></div><strong className="footer-warning">Не используйте формулировки и решения без проверки и одобрения научного руководителя.</strong></footer>
       {commandOpen && <CommandCenter query={commandQuery} setQuery={setCommandQuery} close={() => { setCommandOpen(false); setCommandQuery(""); }} go={go} nextStep={nextActions[0]?.step || "audit"} openKnowledge={() => { setCommandOpen(false); setKnowledgeOpen(true); }} openLab={() => { setCommandOpen(false); setLabOpen(true); }} exportDocx={exportDocx} exportSafeJson={exportSafeJson} hideScreen={() => { setCommandOpen(false); setPrivacyShield(true); }} />}
       {labOpen && <ResearchLab project={project} update={update} close={() => setLabOpen(false)} go={go} traceNodes={traceNodes} readiness={readiness} feasibility={feasibility} />}
       {knowledgeOpen && <KnowledgeCenter search={knowledgeSearch} setSearch={setKnowledgeSearch} tab={knowledgeTab} setTab={setKnowledgeTab} close={() => setKnowledgeOpen(false)} />}
@@ -1032,8 +981,8 @@ function CommandCenter({ query, setQuery, close, go, nextStep, openKnowledge, op
   const normalized = query.trim().toLowerCase();
   const routes = steps.filter((step) => `${step.label} ${step.short} ${routeDescription(step.id)}`.toLowerCase().includes(normalized));
   const actions = [
-    { id: "next", title: "Перейти к следующему разрыву", text: "Открыть первую незакрытую контрольную точку", icon: Target, run: () => go(nextStep) },
-    { id: "audit", title: "Запустить стресс-рецензию", text: "Проверить альтернативы, устойчивость и границы вывода", icon: Gauge, run: () => go("audit") },
+    { id: "next", title: "Открыть следующий раздел", text: "Перейти к первой незакрытой контрольной точке", icon: Target, run: () => go(nextStep) },
+    { id: "audit", title: "Проверить проект", text: "Проверить альтернативы, устойчивость и границы вывода", icon: Gauge, run: () => go("audit") },
     { id: "radar", title: "Открыть радар проекта", text: "Связность, полевой стресс-тест и журнал решений", icon: Network, run: openLab },
     { id: "knowledge", title: "Открыть научный справочник", text: "Термины, методы, стандарты и экспериментальные угрозы", icon: LibraryBig, run: openKnowledge },
     { id: "safe", title: "Скачать безопасную копию", text: "JSON без руководителя, набора, согласия и служебных деталей", icon: ShieldCheck, run: exportSafeJson },
@@ -1071,7 +1020,7 @@ function ResearchLab({ project, update, close, go, traceNodes, readiness, feasib
     <div className="research-lab-scores"><div><span>Каркас</span><strong>{readiness}%</strong></div><div><span>Реализуемость</span><strong>{feasibility}%</strong></div><div><span>Связность</span><strong>{traceReady}/{traceNodes.length}</strong></div></div>
     <div className="research-lab-tabs"><button className={tab === "trace" ? "active" : ""} onClick={() => setTab("trace")}>Цепочка вывода</button><button className={tab === "field" ? "active" : ""} onClick={() => setTab("field")}>Полевой стресс-тест</button><button className={tab === "decisions" ? "active" : ""} onClick={() => setTab("decisions")}>История решений</button></div>
     <div className="research-lab-body">
-      {tab === "trace" && <><div className="trace-intro"><div><strong>{traceReady === traceNodes.length ? "Цепочка собрана" : `${traceNodes.length - traceReady} разрыва требуют внимания`}</strong><p>Каждый переход должен быть объясним: почему из теории следует показатель, а из показателя — именно такой вывод.</p></div><span>{Math.round(traceReady / traceNodes.length * 100)}%</span></div><div className="trace-chain">{traceNodes.map((node, index) => <button key={node.id} className={node.ok ? "trace-node trace-node--ok" : "trace-node"} onClick={() => jump(node.step)}><span>{node.ok ? <Check size={16} /> : String(index + 1).padStart(2, "0")}</span><div><strong>{node.label}</strong><small>{node.detail}</small></div><ArrowRight size={16} /></button>)}</div><div className="trace-evidence"><div><span>Матрица литературы</span><strong>{matrix.score}%</strong><small>{matrix.complete} полностью разобранных источника</small></div><div><span>Контраргумент</span><strong>{matrix.hasCounterEvidence ? "есть" : "не найден"}</strong><small>{matrix.hasCounterEvidence ? "Присутствует смешанный или противоречащий результат" : "Добавьте источник, который мешает красивой истории"}</small></div><button onClick={() => jump("evidence")}>Открыть матрицу <ArrowRight size={15} /></button></div><div className="claim-contract"><div><span>Разрешённый язык вывода</span><p>{claimContract.allowed}</p></div><div><span>Методологический стоп</span><p>{claimContract.forbidden}</p></div></div></>}
+      {tab === "trace" && <><div className="trace-intro"><div><strong>{traceReady === traceNodes.length ? "Связи определены" : `${traceNodes.length - traceReady} связей требуют уточнения`}</strong><p>Для каждого перехода укажите, почему из теории следует показатель, а из показателя — допустимый вывод.</p></div><span>{Math.round(traceReady / traceNodes.length * 100)}%</span></div><div className="trace-chain">{traceNodes.map((node, index) => <button key={node.id} className={node.ok ? "trace-node trace-node--ok" : "trace-node"} onClick={() => jump(node.step)}><span>{node.ok ? <Check size={16} /> : String(index + 1).padStart(2, "0")}</span><div><strong>{node.label}</strong><small>{node.detail}</small></div><ArrowRight size={16} /></button>)}</div><div className="trace-evidence"><div><span>Матрица литературы</span><strong>{matrix.score}%</strong><small>{matrix.complete} полностью разобранных источника</small></div><div><span>Контраргумент</span><strong>{matrix.hasCounterEvidence ? "есть" : "не найден"}</strong><small>{matrix.hasCounterEvidence ? "Есть смешанный или противоречащий результат" : "Добавьте источник с альтернативным или противоречащим результатом"}</small></div><button onClick={() => jump("evidence")}>Открыть матрицу <ArrowRight size={15} /></button></div><div className="claim-contract"><div><span>Допустимый вывод</span><p>{claimContract.allowed}</p></div><div><span>Недопустимый вывод</span><p>{claimContract.forbidden}</p></div></div></>}
       {tab === "field" && <><div className={`stress-verdict stress-verdict--${scenario.level}`}><Gauge /><div><span>Вердикт стресс-теста</span><h3>{scenario.level === "critical" ? "План может сорваться" : scenario.level === "warning" ? "План чувствителен к потерям" : "План имеет рабочий резерв"}</h3><p>Стресс-сценарий: +15 п.п. отсева, +10 п.п. непригодных наблюдений и −30% темпа набора.</p></div></div><div className="lab-inputs"><Field label="Целевой анализируемый N"><input type="number" min={1} value={project.sampleSize} onChange={(event) => update("sampleSize", Number(event.target.value))} /></Field><Field label="Отсев, %"><input type="number" min={0} max={95} value={project.attrition} onChange={(event) => update("attrition", Number(event.target.value))} /></Field><Field label="Непригодные данные, %"><input type="number" min={0} max={95} value={project.expectedInvalidRate} onChange={(event) => update("expectedInvalidRate", Number(event.target.value))} /></Field><Field label="Приглашений в неделю"><input type="number" min={1} value={project.recruitmentPerWeek} onChange={(event) => update("recruitmentPerWeek", Number(event.target.value))} /></Field></div><div className="scenario-compare"><article><span>Базовый сценарий</span><strong>{scenario.base.weeks} нед.</strong><b>{scenario.base.invited} приглашений</b><small>{scenario.base.participantHours} ч суммарной нагрузки участников</small></article><article><span>Стресс-сценарий</span><strong>{scenario.stress.weeks} нед.</strong><b>{scenario.stress.invited} приглашений</b><small>Темп {scenario.stress.weeklyRate}/нед., потери {scenario.stress.attritionRate}% + {scenario.stress.invalidRate}%</small></article></div><button className="button button--ink" onClick={() => jump("sample")}>Доработать выборку <ArrowRight size={16} /></button></>}
       {tab === "decisions" && <><div className="decision-radar-head"><div><strong>{project.decisionLog.length ? `${project.decisionLog.length} решений записано` : "Журнал пока пуст"}</strong><p>После просмотра данных изменение не запрещено — запрещено маскировать его под первоначальный план.</p></div><button className="button button--soft" onClick={() => jump("protocol")}><Plus size={16} /> Добавить запись</button></div><div className="decision-radar-list">{project.decisionLog.slice(-5).reverse().map((item) => <article key={item.id}><span>{item.date || "без даты"}</span><strong>{item.decision || "Решение ещё не сформулировано"}</strong><p>{item.rationale || "Основание не записано"}</p><small>{item.timing === "after-data" ? "после просмотра данных" : "до просмотра данных"} · {item.status === "revised" ? "пересмотрено" : item.status === "adopted" ? "принято" : "запланировано"}</small></article>)}</div>{!project.decisionLog.length && <div className="decision-empty"><ListChecks /><div><strong>Начните с первого изменения</strong><p>Например: решение после пилота, замечание руководителя или вынужденная замена метода.</p></div></div>}</>}
     </div>
@@ -1083,7 +1032,7 @@ function LogicStep({ project, update }: StepProps) {
   const setTask = (index: number, value: string) => update("tasks", project.tasks.map((item, i) => i === index ? value : item));
   const topic = analyzeTopic(project.topic, project.requirementProfile, project.design);
   return <section className="content-section step-page">
-    <SectionHead eyebrow="Блок 02 · психологическая методология" title="Соберите логический позвоночник" text="В традициях психологической школы МГУ исследование начинается с предмета, теоретической проблемы и предполагаемого психологического механизма — не с понравившегося теста или статистики." />
+    <SectionHead eyebrow="Раздел 02" title="Логика исследования" text="Определите психологическую проблему, предмет, вопрос, цель и проверяемое предположение. Метод выбирается после формулировки исследовательской логики." />
     <div className="logic-map" aria-label="Логика исследования"><span>Теория</span><ChevronRight /><span>Проблема</span><ChevronRight /><span>Вопрос</span><ChevronRight /><span>Механизм</span><ChevronRight /><span>Проверка</span></div>
     <div className="topic-lab"><div className="topic-score"><strong>{topic.score}%</strong><span>ясность темы</span><small>{project.requirementProfile === "msu-branch" ? "учебный профиль ТФ МГУ" : project.requirementProfile === "article" ? "профиль статьи" : "универсальный профиль"}</small></div><div className="topic-signals">{topic.signals.map((signal) => <div className={signal.ok ? "topic-signal topic-signal--ok" : "topic-signal"} key={signal.id}><span>{signal.ok ? <Check size={14} /> : "!"}</span><div><b>{signal.label}</b>{!signal.ok && <small>{signal.advice}</small>}</div></div>)}</div><div className="topic-metric"><b>{topic.wordCount || "—"}</b><span>слов</span><small>Краткость — ориентир, а не замена содержанию.</small></div></div>
     <div className="form-card form-grid">
@@ -1112,7 +1061,7 @@ function EvidenceStep({ project, update }: StepProps) {
   const matrix = evidenceHealth(project.evidenceItems);
   const stanceNames: Record<EvidenceItem["stance"], string> = { supports: "Поддерживает ожидание", mixed: "Смешанный результат", contradicts: "Противоречит", context: "Даёт контекст" };
   return <section className="content-section step-page">
-    <SectionHead eyebrow="Блок 03 · основания" title="Постройте теоретическую рамку и найдите реальный пробел" text="Сначала реконструируйте подходы и понятия, затем сопоставьте современные обзоры и первичные исследования. Список найденных статей ещё не является теоретической главой." />
+    <SectionHead eyebrow="Раздел 03" title="Теоретические основания и пробел" text="Определите подходы и понятия, сопоставьте обзоры и первичные исследования, затем сформулируйте конкретный пробел в знаниях." />
     <div className="evidence-layers">{[
       ["01", "Школа и понятия", "Как определяется предмет в культурно-историческом, деятельностном или другом обоснованном подходе?"],
       ["02", "Обзоры и метаанализы", "Что уже устойчиво известно и где результаты расходятся?"],
@@ -1145,7 +1094,7 @@ function VariablesStep({ project, update }: StepProps) {
   const roleNames: Record<VariableItem["role"], string> = { predictor: "Предиктор / фактор", outcome: "Исход", mediator: "Медиатор", moderator: "Модератор", covariate: "Ковариата" };
   const setVariable = (id: string, patch: Partial<VariableItem>) => update("variables", project.variables.map((v) => v.id === id ? { ...v, ...patch } : v));
   return <section className="content-section step-page">
-    <SectionHead eyebrow="Блок 04 · модель" title="Свяжите понятие, показатель и роль в объяснении" text="Переменная — не название столбца. Покажите переход от психологического конструкта к наблюдаемому индикатору и объясните, зачем он входит в модель." />
+    <SectionHead eyebrow="Раздел 04" title="Переменные и операционализация" text="Для каждого конструкта укажите теоретическое определение, наблюдаемый показатель, шкалу и способ измерения." />
     <div className="model-strip"><span>X · условие или предиктор</span><ArrowRight /><span>M · предполагаемый механизм</span><ArrowRight /><span>Y · психологический исход</span><small>W меняет связь · C учитывается как ковариата</small></div>
     <div className="variable-list">{project.variables.map((variable, index) => <article className="variable-card" key={variable.id}>
       <div className="variable-card__head"><span>V{index + 1}</span><select aria-label={`Роль переменной ${index + 1}`} value={variable.role} onChange={(e) => setVariable(variable.id, { role: e.target.value as VariableItem["role"] })}>{Object.entries(roleNames).map(([id, label]) => <option value={id} key={id}>{label}</option>)}</select><button className="icon-button" disabled={project.variables.length <= 1} onClick={() => update("variables", project.variables.filter((v) => v.id !== variable.id))} aria-label="Удалить переменную"><Trash2 size={16} /></button></div>
@@ -1172,7 +1121,7 @@ function DesignStep({ project, update }: StepProps) {
   const intervention = ["experimental", "quasi"].includes(project.design);
   const cockpit = experimentReadiness({ manipulation: project.manipulation, controlCondition: project.controlCondition, assignmentPlan: project.assignmentPlan, counterbalancing: project.counterbalancing, manipulationCheck: project.manipulationCheck, fidelityPlan: project.fidelityPlan, qualityRules: project.qualityRules, experimentControls: project.experimentControls });
   const toggleThreat = (id: string) => update("experimentControls", project.experimentControls.includes(id) ? project.experimentControls.filter((item) => item !== id) : [...project.experimentControls, id]);
-  return <section className="content-section step-page"><SectionHead eyebrow="Блок 05" title="Выберите дизайн до сбора данных" text="Дизайн задаёт границы допустимых выводов. Связь не доказывает причинность, а удобная выборка ограничивает обобщение." />
+  return <section className="content-section step-page"><SectionHead eyebrow="Раздел 05" title="Дизайн исследования" text="Укажите тип дизайна, временную схему и условия проведения. Дизайн определяет границы причинных и обобщающих выводов." />
     <div className="choice-grid">{options.map(([id, title, text]) => <button key={id} className={project.design === id ? "choice-card choice-card--active" : "choice-card"} onClick={() => update("design", id)}><span className="choice-card__radio">{project.design === id && <i />}</span><strong>{title}</strong><p>{text}</p></button>)}</div>
     <div className="form-card form-grid">
       <Field label="Временной план"><select value={project.time} onChange={(e) => update("time", e.target.value)}><option value="cross-sectional">Одномоментный срез</option><option value="longitudinal">Лонгитюдный</option><option value="pre-post">До и после воздействия</option><option value="retrospective">Ретроспективный</option></select></Field>
@@ -1208,7 +1157,7 @@ function DesignStep({ project, update }: StepProps) {
 function SampleStep({ project, update, estimated }: StepProps & { estimated: number }) {
   const nonPower = project.pathway === "qualitative" || project.pathway === "review" || project.pathway === "psychometric";
   const scenario = buildRecruitmentStressScenario({ targetN: project.sampleSize, attritionRate: project.attrition, invalidRate: project.expectedInvalidRate, weeklyRate: project.recruitmentPerWeek, participantMinutes: project.methods.reduce((sum, method) => sum + method.minutes, 0) });
-  return <section className="content-section step-page"><SectionHead eyebrow="Блок 06" title="Спроектируйте выборку, а не просто число" text="Опишите, на кого распространяется вопрос, кто реально попадёт в данные и почему такой объём достаточен." />
+  return <section className="content-section step-page"><SectionHead eyebrow="Раздел 06" title="Выборка" text="Опишите генеральную совокупность, критерии отбора, способ набора и обоснование объёма выборки." />
     <div className="sample-layout"><div className="form-card form-grid">
       <Field label="Генеральная совокупность" wide><textarea rows={2} placeholder="Например: студенты очной формы 18–24 лет российских вузов" value={project.population} onChange={(e) => update("population", e.target.value)} /></Field>
       <Field label="Критерии включения"><textarea rows={4} placeholder="Возраст, статус, язык, опыт…" value={project.inclusion} onChange={(e) => update("inclusion", e.target.value)} /></Field>
@@ -1234,7 +1183,7 @@ function MethodsStep({ project, update, search, setSearch, totalMinutes, categor
   const filtered = methodBank.filter((m) => (category === "Все" || m.category === category) && `${m.name} ${m.role} ${m.fit}`.toLowerCase().includes(search.toLowerCase()));
   const selected = new Set(project.methods.map((m) => m.id));
   const toggle = (method: MethodItem) => update("methods", selected.has(method.id) ? project.methods.filter((m) => m.id !== method.id) : [...project.methods, method]);
-  return <section className="content-section step-page"><SectionHead eyebrow="Блок 07" title="Подберите методы, а не коллекцию тестов" text="Для каждой переменной нужен показатель, процедура подсчёта, доказательства качества версии и право использования. Банк — карта поиска, а не разрешение и не диагностический ключ." />
+  return <section className="content-section step-page"><SectionHead eyebrow="Раздел 07" title="Методы и методики" text="Для каждой переменной укажите показатель, процедуру подсчёта, данные о качестве версии и условия использования методики." />
     <div className="method-summary"><div><strong>{project.methods.length}</strong><span>инструментов</span></div><div><strong>≈ {totalMinutes}</strong><span>минут без инструкции</span></div><div><strong>{totalMinutes <= 20 ? "комфортно" : totalMinutes <= 35 ? "на границе" : "перегруз"}</strong><span>нагрузка участника</span></div></div>
     <div className="method-filters"><div className="search-box"><Search size={18} /><input aria-label="Поиск методик" placeholder="Найти по названию или конструкту" value={search} onChange={(e) => setSearch(e.target.value)} /></div><div className="chip-row">{categories.map((item) => <button key={item} className={category === item ? "chip chip--active" : "chip"} onClick={() => setCategory(item)}>{item}</button>)}</div></div>
     <div className="method-grid">{filtered.map((method) => <article className={selected.has(method.id) ? "method-card method-card--selected" : "method-card"} key={method.id}><div className="method-card__top"><span>{method.category} · {method.role}</span><b>{method.minutes} мин</b></div><h3>{method.name}</h3><p>{method.source} · {method.items}</p><dl><div><dt>Подходит для</dt><dd>{method.fit}</dd></div><div><dt>Осторожно</dt><dd>{method.caution}</dd></div></dl><div className="method-card__actions"><a href={method.url} target="_blank" rel="noreferrer" aria-label={`Источник ${method.name}`}><BookOpen size={16} /></a><button className={selected.has(method.id) ? "button button--soft" : "button button--ink"} onClick={() => toggle(method)}>{selected.has(method.id) ? <><Check size={16} /> В батарее</> : <><Plus size={16} /> Добавить</>}</button></div></article>)}</div>
@@ -1247,7 +1196,7 @@ function ProtocolStep({ project, update }: StepProps) {
   const toggle = (item: string) => update("preregistrationChecks", project.preregistrationChecks.includes(item) ? project.preregistrationChecks.filter((v) => v !== item) : [...project.preregistrationChecks, item]);
   const setDecision = (id: string, patch: Partial<DecisionItem>) => update("decisionLog", project.decisionLog.map((item) => item.id === id ? { ...item, ...patch } : item));
   const addDecision = () => update("decisionLog", [...project.decisionLog, { id: uid(), date: new Date().toISOString().slice(0, 10), decision: "", rationale: "", timing: "before-data", status: "planned" }]);
-  return <section className="content-section step-page"><SectionHead eyebrow="Блок 08" title="Сделайте процедуру воспроизводимой" text="Другой исследователь должен понять, что происходит с участником или материалом от приглашения до готовой таблицы — без догадок и устных уточнений." />
+  return <section className="content-section step-page"><SectionHead eyebrow="Раздел 08" title="Процедура и пререгистрация" text="Опишите последовательность действий от приглашения участника до подготовки данных. Отдельно зафиксируйте пилот, правило остановки и решения до анализа." />
     <div className="protocol-flow">{["Приглашение", "Согласие", "Инструкция", "Задания", "Дебрифинг", "Подготовка данных"].map((item, i) => <span key={item}><b>{i + 1}</b>{item}</span>)}</div>
     <div className="form-card form-grid"><Field label="Пошаговая процедура" hint="Порядок, длительность, рандомизация, перерывы, инструкции, дебрифинг" wide><textarea rows={7} value={project.procedure} onChange={(e) => update("procedure", e.target.value)} /></Field><Field label="Пилотирование" hint="Что проверяете и что будет основанием для изменения"><textarea rows={4} value={project.pilotPlan} onChange={(e) => update("pilotPlan", e.target.value)} /></Field><Field label="Правило завершения сбора" hint="Фиксированный N, дата или обоснованный критерий достаточности"><textarea rows={4} value={project.stoppingRule} onChange={(e) => update("stoppingRule", e.target.value)} /></Field></div>
     <div className="prereg-card"><div><span className="eyebrow">До просмотра исходов</span><h3>Пакет пререгистрации</h3><p>{project.preregistrationChecks.length} из {items.length} решений зафиксировано</p></div><div>{items.map((item) => <label className="light-check" key={item}><input type="checkbox" checked={project.preregistrationChecks.includes(item)} onChange={() => toggle(item)} /><span><Check size={14} /></span>{item}</label>)}</div></div>
@@ -1262,7 +1211,7 @@ function AnalysisStep({ project, update }: StepProps) {
   const outcomeScale = project.variables.find((variable) => variable.role === "outcome")?.scale || "quantitative";
   const suggestedId = project.pathway === "qualitative" ? "qualitative" : outcomeScale === "nominal" ? "categorical" : project.comparisonStructure === "association" ? "correlation" : project.comparisonStructure === "paired" ? "paired" : project.comparisonStructure === "repeated" ? "repeated" : project.groupCount === "2" ? "groups" : project.groupCount === "3+" ? "anova" : "regression";
   const suggestedAnalysis = analysisGuide.find((item) => item.id === suggestedId) || analysisGuide[0];
-  return <section className="content-section step-page"><SectionHead eyebrow="Блок 09" title="Решите, как данные ответят на вопрос" text="Статистика — инструмент содержательной проверки психологической гипотезы. Зафиксируйте первичный исход, модель и границы интерпретации до просмотра результатов." />
+  return <section className="content-section step-page"><SectionHead eyebrow="Раздел 09" title="План анализа" text="Зафиксируйте первичный исход, статистическую модель, предпосылки, размер эффекта, обработку пропусков и границы интерпретации." />
     <div className="statlab-note"><Microscope /><div><span className="eyebrow eyebrow--light">Логика StatLab, усиленная методологией</span><h3>Сначала структура вопроса — потом название критерия</h3><p>Из StatLab перенесена полезная карта выбора анализа, но не загрузка данных. Конструктор принципиально не принимает таблицы участников. Тест нормальности не является автоматическим переключателем «параметрика / непараметрика»: важны дизайн, шкала, зависимость наблюдений, остатки, дисперсии, объём и устойчивость вывода.</p></div></div>
     <div className="decision-builder">
       <div className="form-card form-grid">
@@ -1286,7 +1235,7 @@ function EthicsStep({ project, update, copyConsent }: StepProps & { copyConsent:
   const safetyChecks = [filled(project.dataTypes), filled(project.accessRoles), filled(project.retentionPeriod), filled(project.deletionPlan), filled(project.incidentPlan), project.dataSensitivity !== "restricted"];
   const safetyScore = Math.round(safetyChecks.filter(Boolean).length / safetyChecks.length * 100);
   const generate = () => update("consent", `Вас приглашают принять участие в исследовании «${project.title}». Цель исследования: ${project.aim || "[укажите цель]"}. Участие добровольное и займёт около ${Math.max(5, project.methods.reduce((s, m) => s + m.minutes, 0))} минут. ${project.risk || "[опишите возможные неудобства и способы их минимизации]"} ${project.withdrawal} ${project.storage} Перед началом вы сможете задать вопросы исследователю. Нажимая «Согласен(на)», вы подтверждаете, что прочитали информацию, достигли необходимого возраста и добровольно соглашаетесь участвовать.`);
-  return <section className="content-section step-page"><SectionHead eyebrow="Блок 10" title="Защитите участника, данные и исследование" text="Этика — это не одна галочка. Собирайте только необходимое, разделяйте идентификаторы и ответы, ограничивайте доступ и заранее определяйте проверяемое удаление." />
+  return <section className="content-section step-page"><SectionHead eyebrow="Раздел 10" title="Этика и управление данными" text="Определите риски, информированное согласие, минимальный состав данных, доступ, срок хранения, удаление и порядок действий при инциденте." />
     <div className="data-ban"><ShieldCheck /><div><b>В конструктор запрещено вводить данные участников</b><p>Здесь должны быть только план, формулировки и методические решения. Не вставляйте ФИО, контакты, ответы, идентификаторы, медицинские сведения или выгрузки исследования.</p></div><strong>{safetyScore}%<small>контур безопасности</small></strong></div>
     <div className="subsection-head"><div><span className="eyebrow">Классификация</span><h3>Сначала определите чувствительность данных</h3></div></div>
     <div className="safety-levels">{dataSafetyLevels.map((level) => <button key={level.id} className={project.dataSensitivity === level.id ? "safety-level safety-level--active" : "safety-level"} onClick={() => update("dataSensitivity", level.id)}><span>{level.title}</span><strong>{level.examples}</strong><p>{level.controls}</p></button>)}</div>
@@ -1302,7 +1251,7 @@ function EthicsStep({ project, update, copyConsent }: StepProps & { copyConsent:
 function ReportStep({ project, update, readiness, exportDocx }: StepProps & { readiness: number; exportDocx: () => void }) {
   const standard = reportingStandards.find((item) => item.id === project.reportingStandard);
   const localVolume = project.level === "Курсовая работа" ? "45–50 страниц" : project.level === "ВКР бакалавра" ? "50–60 страниц" : project.level === "Курсовая работа магистра" ? "40–45 страниц" : project.level === "Магистерская диссертация" ? "70–80 страниц" : "определяется форматом издания";
-  return <section className="content-section step-page"><SectionHead eyebrow="Блок 11" title="Спроектируйте отчёт и защиту заранее" text="Сильный текст показывает движение от теоретической проблемы к данным и обратно. Стандарт отчётности помогает не потерять детали, но не заменяет требования кафедры." />
+  return <section className="content-section step-page"><SectionHead eyebrow="Раздел 11" title="Отчёт и защита" text="Сопоставьте структуру работы со стандартом отчётности. Отдельно укажите ограничения, допустимые выводы и способ представления результатов." />
     <div className="local-report-head"><div><span className="eyebrow eyebrow--light">Учебный профиль ТФ МГУ</span><h3>{project.level}: {localVolume}</h3><p>Это рабочий ориентир по структуре и объёму, а не универсальный закон. Для статьи или самостоятельного проекта используйте стандарт выбранного издания и задачу исследования.</p></div><small>Сверить перед сдачей</small></div>
     <div className="branch-report-grid">{[
       ["01", "Введение · 1,5–2 стр.", "Актуальность → проблема → цель → объект/предмет → задачи → гипотезы → методология → методы → значимость"],
@@ -1329,11 +1278,11 @@ function AuditStep({ project, update, audit, readiness, go, exportDocx, signals 
   const answered = reviewerQuestions.filter((item) => filled(project.reviewResponses[item.id] || "")).length;
   const nextUnanswered = reviewerQuestions.find((item) => !filled(project.reviewResponses[item.id] || ""));
   const setReviewAnswer = (value: string) => update("reviewResponses", { ...project.reviewResponses, [currentReview.id]: value });
-  return <section className="content-section step-page"><SectionHead eyebrow="Блок 12" title="Аудит связности проекта" text="Это не оценка научной истины, а проверка каркаса: каждый сильный вывод должен иметь вопрос, данные, метод и прозрачное ограничение." />
+  return <section className="content-section step-page"><SectionHead eyebrow="Раздел 12" title="Аудит связности" text="Проверьте соответствие вопроса, теории, показателей, дизайна, анализа и границ вывода. Аудит оценивает структуру, а не научную истинность." />
     <div className="audit-hero"><div className="audit-ring" style={{ "--score": `${readiness * 3.6}deg` } as React.CSSProperties}><span><b>{readiness}%</b><small>готовность</small></span></div><div><span className="eyebrow eyebrow--light">Диагностика</span><h3>{readiness >= 85 ? "Проект можно выносить на предметное обсуждение" : readiness >= 55 ? "Основа есть — закройте критические разрывы" : "Сначала соберите обязательный каркас"}</h3><p>{project.title}</p><button className="button button--amber" onClick={exportDocx}><FileText size={17} /> Скачать проект</button></div></div>
     {signals.length > 0 && <div className="signal-list">{signals.map((signal) => <button key={signal.title} className={`signal-card signal-card--${signal.level}`} onClick={() => go(signal.step)}><span>{signal.level === "critical" ? "Критично" : signal.level === "warning" ? "Проверить" : "Хорошо"}</span><strong>{signal.title}</strong><p>{signal.text}</p><ArrowRight size={17} /></button>)}</div>}
     <div className="red-team-lab">
-      <div className="red-team-head"><div><span className="eyebrow eyebrow--light">Режим строгого рецензента</span><h3>Попробуйте сломать проект до того, как это сделают на обсуждении</h3><p>Ответ считается подготовленным, если в нём есть конкретное решение, проверяемое основание или честная граница вывода.</p></div><div className="red-team-score"><Gauge size={22} /><strong>{answered}/{reviewerQuestions.length}</strong><span>ответов</span></div></div>
+      <div className="red-team-head"><div><span className="eyebrow eyebrow--light">Вопросы рецензента</span><h3>Критические вопросы к проекту</h3><p>Ответ должен содержать конкретное решение, проверяемое основание или явно указанную границу вывода.</p></div><div className="red-team-score"><Gauge size={22} /><strong>{answered}/{reviewerQuestions.length}</strong><span>ответов</span></div></div>
       <div className="red-team-grid"><div className="red-team-lenses">{reviewerQuestions.map((item, index) => <button key={item.id} className={item.id === currentReview.id ? "active" : ""} onClick={() => setReviewId(item.id)}><span>{filled(project.reviewResponses[item.id] || "") ? <Check size={14} /> : String(index + 1).padStart(2, "0")}</span><strong>{item.lens}</strong></button>)}</div><div className="red-team-work"><span>{currentReview.lens}</span><h4>{currentReview.question}</h4><textarea rows={6} value={project.reviewResponses[currentReview.id] || ""} onChange={(event) => setReviewAnswer(event.target.value)} placeholder="Сформулируйте ответ так, чтобы его можно было произнести руководителю или рецензенту…" /><div><small>{(project.reviewResponses[currentReview.id] || "").trim().length} знаков</small>{nextUnanswered && <button className="button button--amber" onClick={() => setReviewId(nextUnanswered.id)}><WandSparkles size={16} /> Следующий незакрытый вопрос</button>}</div></div></div>
     </div>
     <div className="audit-list">{audit.map((item) => <button key={item.label} className={item.ok ? "audit-item audit-item--ok" : "audit-item"} onClick={() => go(item.step)}><span>{item.ok ? <Check size={16} /> : <span>!</span>}</span><strong><small>{item.group}</small>{item.label}</strong><em>{item.ok ? "готово" : "доработать"}</em><ArrowRight size={17} /></button>)}</div>
