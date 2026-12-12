@@ -430,6 +430,7 @@ export default function ResearchConstructor() {
   const [active, setActive] = useState<StepId>("overview");
   const [hydrated, setHydrated] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
   const [methodSearch, setMethodSearch] = useState("");
   const [methodCategory, setMethodCategory] = useState("Все");
   const [knowledgeOpen, setKnowledgeOpen] = useState(false);
@@ -532,6 +533,15 @@ export default function ResearchConstructor() {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        setConfirmReset(false);
+        setKnowledgeOpen(false);
+        setCommandOpen(false);
+        setLabOpen(false);
+        setPrivacyShield(false);
+        return;
+      }
       const target = event.target as HTMLElement | null;
       const editing = target?.matches("input, textarea, select, [contenteditable='true']");
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -653,9 +663,14 @@ export default function ResearchConstructor() {
     { id: "analysis", label: "Вывод", detail: "Исход, анализ и границы заданы заранее", ok: filled(project.primaryOutcome) && Boolean(project.analysis) && filled(project.limitations), step: "analysis" as StepId },
   ];
 
+  const closeSidebar = () => {
+    setMobileOpen(false);
+    setConfirmReset(false);
+  };
+
   const go = (id: StepId) => {
     setActive(id);
-    setMobileOpen(false);
+    closeSidebar();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -809,13 +824,13 @@ export default function ResearchConstructor() {
   };
 
   const resetProject = () => {
-    if (!window.confirm("Безвозвратно удалить проект из этого браузера? При необходимости сначала скачайте JSON. Будут удалены текущий и прежний ключи конструктора.")) return;
     const cleared = clearProjectStorage(localStorage);
     undoStackRef.current = [];
     redoStackRef.current = [];
     historyKeyRef.current = "";
     setHistoryState({ undo: 0, redo: 0 });
     setPrivateSession(false);
+    setConfirmReset(false);
     suppressNextSaveRef.current = true;
     const emptyProject = freshProject();
     projectRef.current = emptyProject;
@@ -832,7 +847,7 @@ export default function ResearchConstructor() {
   return (
     <div className="app-shell">
       <header className="topbar">
-        <button className="mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Открыть навигацию"><Menu /></button>
+        <button className="mobile-menu" onClick={() => setMobileOpen((prev) => !prev)} aria-expanded={mobileOpen} aria-controls="workspace-sidebar" aria-label={mobileOpen ? "Закрыть навигацию" : "Открыть навигацию"}><Menu /></button>
         <button className="brand" onClick={() => go("overview")} aria-label="На главную">
           <span className="brand__mark" aria-hidden="true">Ψ</span>
           <span><b>Конструктор</b><small>исследования</small></span>
@@ -846,13 +861,13 @@ export default function ResearchConstructor() {
             <button className="icon-button" disabled={!historyState.undo} onClick={undo} title="Отменить изменение" aria-label="Отменить изменение"><Undo2 size={17} /></button>
             <button className="icon-button" disabled={!historyState.redo} onClick={redo} title="Вернуть изменение" aria-label="Вернуть изменение"><Redo2 size={17} /></button>
           </div>
-          <button className="button button--ghost" onClick={() => setKnowledgeOpen(true)}><LibraryBig size={17} /> Справочник</button>
-          <button className="button button--ink" onClick={exportDocx}><Download size={17} /> Скачать DOCX</button>
+          <button className="button button--ghost" onClick={() => setKnowledgeOpen(true)} title="Справочник" aria-label="Справочник"><LibraryBig size={17} /> <span className="button__label">Справочник</span></button>
+          <button className="button button--ink" onClick={exportDocx} title="Скачать DOCX" aria-label="Скачать DOCX"><Download size={17} /> <span className="button__label">Скачать DOCX</span></button>
         </div>
       </header>
 
-      <aside className={`sidebar ${mobileOpen ? "sidebar--open" : ""}`}>
-        <div className="sidebar__mobile-head"><span>Разделы проекта</span><button onClick={() => setMobileOpen(false)} aria-label="Закрыть"><X /></button></div>
+      <aside id="workspace-sidebar" className={`sidebar ${mobileOpen ? "sidebar--open" : ""}`}>
+        <div className="sidebar__mobile-head"><span>Разделы проекта</span><button onClick={closeSidebar} aria-label="Закрыть"><X /></button></div>
         <div className="project-mini">
           <span className="project-mini__label">Текущий проект</span>
           <strong>{project.title || "Без названия"}</strong>
@@ -866,12 +881,12 @@ export default function ResearchConstructor() {
             const index = steps.findIndex((item) => item.id === id);
             const Icon = step.icon;
             const complete = audit.filter((a) => a.step === step.id).every((a) => a.ok) && audit.some((a) => a.step === step.id);
-            return <button key={step.id} className={active === step.id ? "nav-item nav-item--active" : "nav-item"} onClick={() => go(step.id)}><span className="nav-item__number">{complete ? <Check size={14} /> : String(index + 1).padStart(2, "0")}</span><Icon size={18} /><span>{step.label}</span><ChevronRight className="nav-item__chevron" size={16} /></button>;
+            return <button key={step.id} aria-current={active === step.id ? "step" : undefined} className={active === step.id ? "nav-item nav-item--active" : "nav-item"} onClick={() => go(step.id)}><span className="nav-item__number">{complete ? <Check size={14} /> : String(index + 1).padStart(2, "0")}</span><Icon size={18} /><span>{step.label}</span><ChevronRight className="nav-item__chevron" size={16} /></button>;
           })}</div>)}
         </nav>
         <div className="sidebar__tools">
-          <button onClick={() => { setMobileOpen(false); setCommandOpen(true); }}><Command size={16} /> Быстрый переход</button>
-          <button onClick={() => { setMobileOpen(false); setLabOpen(true); }}><Gauge size={16} /> Радар проекта</button>
+          <button onClick={() => { closeSidebar(); setCommandOpen(true); }}><Command size={16} /> Быстрый переход</button>
+          <button onClick={() => { closeSidebar(); setLabOpen(true); }}><Gauge size={16} /> Радар проекта</button>
           <details className="sidebar-more">
             <summary><ShieldCheck size={16} /> Файлы и приватность</summary>
             <div>
@@ -879,18 +894,28 @@ export default function ResearchConstructor() {
               <button onClick={exportJson}><FileJson size={16} /> Резервная копия</button>
               <button onClick={exportSafeJson}><ShieldCheck size={16} /> Копия без личных полей</button>
               <button onClick={togglePrivateSession}><LockKeyhole size={16} /> {privateSession ? "Включить сохранение" : "Приватная сессия"}</button>
-              <button onClick={() => { setMobileOpen(false); setPrivacyShield(true); }}><EyeOff size={16} /> Скрыть содержимое</button>
-              <button className="danger-action" onClick={resetProject}><Trash2 size={16} /> Удалить проект</button>
+              <button onClick={() => { closeSidebar(); setPrivacyShield(true); }}><EyeOff size={16} /> Скрыть содержимое</button>
+              {!confirmReset ? (
+                <button className="danger-action" onClick={() => setConfirmReset(true)}><Trash2 size={16} /> Удалить проект</button>
+              ) : (
+                <div className="sidebar-confirm" role="alertdialog" aria-label="Подтвердить удаление проекта">
+                  <span>Удалить локальный проект?</span>
+                  <div>
+                    <button type="button" className="danger-action danger-action--confirm" onClick={resetProject}>Удалить</button>
+                    <button type="button" onClick={() => setConfirmReset(false)}>Отмена</button>
+                  </div>
+                </div>
+              )}
             </div>
           </details>
           <input ref={importRef} type="file" accept="application/json" onChange={importJson} hidden />
         </div>
       </aside>
-      {mobileOpen && <button className="scrim" onClick={() => setMobileOpen(false)} aria-label="Закрыть меню" />}
+      {mobileOpen && <button className="scrim" onClick={closeSidebar} aria-label="Закрыть меню" />}
 
       <main className={`workspace ${active === "overview" ? "workspace--overview" : ""}`}>
         <div className="workspace__main">
-          {active !== "overview" && <div className="orientation-strip"><div><span>Сейчас: {steps.find((step) => step.id === active)?.label}</span><strong>{routeDescription(active)}</strong></div><button onClick={() => setLabOpen(true)}>Проверить связи <Gauge size={15} /></button></div>}
+          {active !== "overview" && <div className="orientation-strip"><div><span>Сейчас: {steps.find((step) => step.id === active)?.label}</span><strong>{routeDescription(active)}</strong></div><button aria-label="Проверить связи" title="Проверить связи" onClick={() => setLabOpen(true)}><span className="button__label">Проверить связи</span> <Gauge size={15} /></button></div>}
           {active === "overview" && (
             <>
               <section className="overview-head">
@@ -955,7 +980,7 @@ export default function ResearchConstructor() {
         </aside>}
       </main>
 
-      <nav className="mobile-phase-nav" aria-label="Этапы проекта">{workflowPhases.map((phase) => <button key={phase.title} className={phase.ids.includes(active) ? "active" : ""} onClick={() => go(phase.ids[0])}><span>{phase.title}</span></button>)}</nav>
+      <nav className="mobile-phase-nav" aria-label="Этапы проекта">{workflowPhases.map((phase) => <button key={phase.title} aria-current={phase.ids.includes(active) ? "step" : undefined} className={phase.ids.includes(active) ? "active" : ""} onClick={() => go(phase.ids[0])}><span>{phase.title}</span></button>)}</nav>
       <footer className="site-footer"><div className="footer-identity"><span className="footer-psi">Ψ</span><b>Конструктор исследования</b></div><div className="footer-links"><a href="https://psy-msutf.vercel.app/ru" target="_blank" rel="noreferrer">Научный сектор</a><a href="https://t.me/psy_msutf" target="_blank" rel="noreferrer">@psy_msutf</a><a href="https://t.me/speway" target="_blank" rel="noreferrer">spw · @speway</a></div><strong className="footer-warning">Не используйте формулировки и решения без проверки и одобрения научного руководителя.</strong></footer>
       {commandOpen && <CommandCenter query={commandQuery} setQuery={setCommandQuery} close={() => { setCommandOpen(false); setCommandQuery(""); }} go={go} nextStep={nextActions[0]?.step || "audit"} openKnowledge={() => { setCommandOpen(false); setKnowledgeOpen(true); }} openLab={() => { setCommandOpen(false); setLabOpen(true); }} exportDocx={exportDocx} exportSafeJson={exportSafeJson} hideScreen={() => { setCommandOpen(false); setPrivacyShield(true); }} />}
       {labOpen && <ResearchLab project={project} update={update} close={() => setLabOpen(false)} go={go} traceNodes={traceNodes} readiness={readiness} feasibility={feasibility} />}
@@ -1185,7 +1210,7 @@ function MethodsStep({ project, update, search, setSearch, totalMinutes, categor
   const toggle = (method: MethodItem) => update("methods", selected.has(method.id) ? project.methods.filter((m) => m.id !== method.id) : [...project.methods, method]);
   return <section className="content-section step-page"><SectionHead eyebrow="Раздел 07" title="Методы и методики" text="Для каждой переменной укажите показатель, процедуру подсчёта, данные о качестве версии и условия использования методики." />
     <div className="method-summary"><div><strong>{project.methods.length}</strong><span>инструментов</span></div><div><strong>≈ {totalMinutes}</strong><span>минут без инструкции</span></div><div><strong>{totalMinutes <= 20 ? "комфортно" : totalMinutes <= 35 ? "на границе" : "перегруз"}</strong><span>нагрузка участника</span></div></div>
-    <div className="method-filters"><div className="search-box"><Search size={18} /><input aria-label="Поиск методик" placeholder="Найти по названию или конструкту" value={search} onChange={(e) => setSearch(e.target.value)} /></div><div className="chip-row">{categories.map((item) => <button key={item} className={category === item ? "chip chip--active" : "chip"} onClick={() => setCategory(item)}>{item}</button>)}</div></div>
+    <div className="method-filters"><div className="search-box"><Search size={18} aria-hidden="true" /><input aria-label="Поиск методик" placeholder="Найти по названию или конструкту" value={search} onChange={(e) => setSearch(e.target.value)} />{search && <button type="button" className="search-clear" aria-label="Очистить поиск методик" onClick={() => setSearch("")}><X size={16} /></button>}</div><div className="chip-row">{categories.map((item) => <button key={item} className={category === item ? "chip chip--active" : "chip"} onClick={() => setCategory(item)}>{item}</button>)}</div></div>
     <div className="method-grid">{filtered.map((method) => <article className={selected.has(method.id) ? "method-card method-card--selected" : "method-card"} key={method.id}><div className="method-card__top"><span>{method.category} · {method.role}</span><b>{method.minutes} мин</b></div><h3>{method.name}</h3><p>{method.source} · {method.items}</p><dl><div><dt>Подходит для</dt><dd>{method.fit}</dd></div><div><dt>Осторожно</dt><dd>{method.caution}</dd></div></dl><div className="method-card__actions"><a href={method.url} target="_blank" rel="noreferrer" aria-label={`Источник ${method.name}`}><BookOpen size={16} /></a><button className={selected.has(method.id) ? "button button--soft" : "button button--ink"} onClick={() => toggle(method)}>{selected.has(method.id) ? <><Check size={16} /> В батарее</> : <><Plus size={16} /> Добавить</>}</button></div></article>)}</div>
     <div className="empty-method"><div><Plus /><div><strong>Не нашли инструмент?</strong><p>Добавьте запись вручную и затем проверьте источник, адаптацию, надёжность, валидность и право использования.</p></div></div><button className="button button--ghost" onClick={() => { const name = window.prompt("Название методики"); if (name) update("methods", [...project.methods, { id: uid(), name, minutes: 5, role: "Пользовательская", source: "Источник требуется уточнить", category: "Пользовательская", items: "Уточнить", fit: "Уточнить соответствие конструкту", caution: "Не использовать до проверки адаптации, психометрики и лицензии.", url: "https://istina.msu.ru/" }]); }}>Добавить свою</button></div>
   </section>;
@@ -1300,7 +1325,7 @@ function AuditStep({ project, update, audit, readiness, go, exportDocx, signals 
 
 function KnowledgeCenter({ search, setSearch, tab, setTab, close }: { search: string; setSearch: (v: string) => void; tab: KnowledgeTab; setTab: (v: KnowledgeTab) => void; close: () => void }) {
   const q = search.toLowerCase();
-  return <div className="knowledge-overlay" role="dialog" aria-modal="true" aria-label="Справочник исследования"><button className="knowledge-scrim" onClick={close} aria-label="Закрыть справочник" /><aside className="knowledge-panel"><div className="knowledge-head"><div><span className="eyebrow">Живой справочник</span><h2>Методология, требования, методы</h2></div><button className="icon-button" onClick={close} aria-label="Закрыть"><X /></button></div><div className="knowledge-tabs"><button className={tab === "terms" ? "active" : ""} onClick={() => setTab("terms")}>Термины</button><button className={tab === "branch" ? "active" : ""} onClick={() => setTab("branch")}>Филиал МГУ</button><button className={tab === "experiment" ? "active" : ""} onClick={() => setTab("experiment")}>Эксперимент</button><button className={tab === "methods" ? "active" : ""} onClick={() => setTab("methods")}>Методы</button><button className={tab === "standards" ? "active" : ""} onClick={() => setTab("standards")}>Стандарты</button></div><div className="search-box"><Search size={18} /><input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Найти требование, понятие, метод или угрозу" /></div><div className="knowledge-results">
+  return <div className="knowledge-overlay" role="dialog" aria-modal="true" aria-label="Справочник исследования"><button className="knowledge-scrim" onClick={close} aria-label="Закрыть справочник" /><aside className="knowledge-panel"><div className="knowledge-head"><div><span className="eyebrow">Живой справочник</span><h2>Методология, требования, методы</h2></div><button className="icon-button" onClick={close} aria-label="Закрыть"><X /></button></div><div className="knowledge-tabs"><button className={tab === "terms" ? "active" : ""} onClick={() => setTab("terms")}>Термины</button><button className={tab === "branch" ? "active" : ""} onClick={() => setTab("branch")}>Филиал МГУ</button><button className={tab === "experiment" ? "active" : ""} onClick={() => setTab("experiment")}>Эксперимент</button><button className={tab === "methods" ? "active" : ""} onClick={() => setTab("methods")}>Методы</button><button className={tab === "standards" ? "active" : ""} onClick={() => setTab("standards")}>Стандарты</button></div><div className="search-box"><Search size={18} aria-hidden="true" /><input autoFocus aria-label="Поиск по справочнику" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Найти требование, понятие, метод или угрозу" />{search && <button type="button" className="search-clear" aria-label="Очистить поиск в справочнике" onClick={() => setSearch("")}><X size={16} /></button>}</div><div className="knowledge-results">
     {tab === "terms" && glossary.filter((item) => `${item.term} ${item.category} ${item.definition}`.toLowerCase().includes(q)).map((item) => <article key={item.term}><span>{item.category}</span><strong>{item.term}</strong><p>{item.definition}</p><small>Пример: {item.example}</small></article>)}
     {tab === "methods" && methodBank.filter((item) => `${item.name} ${item.role} ${item.category}`.toLowerCase().includes(q)).map((item) => <article key={item.id}><span>{item.category}</span><strong>{item.name}</strong><p>{item.fit}</p><small>{item.caution}</small></article>)}
     {tab === "standards" && reportingStandards.filter((item) => `${item.title} ${item.fit}`.toLowerCase().includes(q)).map((item) => <article key={item.id}><span>Отчётность</span><strong>{item.title}</strong><p>{item.fit}</p><a href={item.url} target="_blank" rel="noreferrer">Официальный источник <ArrowRight size={14} /></a></article>)}
