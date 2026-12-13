@@ -8,6 +8,8 @@ import {
   LibraryBig,
   LockKeyhole,
   Menu,
+  Moon,
+  Sun,
   Redo2,
   Search,
   ShieldCheck,
@@ -19,14 +21,15 @@ import {
   Radar,
   HardDrive,
 } from "lucide-react";
-import { useRef, useLayoutEffect } from "react";
-import { StepId, ProjectTemplate } from "./project";
+import { useSyncExternalStore, useRef, useLayoutEffect } from "react";
+import { filled, reviewerQuestions, StepId, ProjectTemplate } from "./project";
 import { workflowPhases, steps, phaseIcons } from "./workflow";
 import { Review } from "./use-review";
 import { ProjectSession } from "./use-project";
 import { Modal } from "./ui";
 
 export type Panel =
+  | "passport"
   | "menu"
   | "commands"
   | "lab"
@@ -55,6 +58,42 @@ export function PrivacyNote({ privateSession }: { privateSession: boolean }) {
     </div>
   );
 }
+function subscribeTheme(listener: () => void) {
+  const observer = new MutationObserver(listener);
+  observer.observe(document.documentElement, { attributeFilter: ["data-theme"] });
+  return () => observer.disconnect();
+}
+
+function ThemeSwitch() {
+  const dark = useSyncExternalStore(
+    subscribeTheme,
+    () => document.documentElement.dataset.theme === "atelier-dark",
+    () => false,
+  );
+  function toggle() {
+    const theme = dark ? "monograph" : "atelier-dark";
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("research-constructor-theme", theme);
+    } catch {
+      // Storage can be unavailable in a restricted browser.
+    }
+  }
+  return (
+    <button
+      className="icon-button theme-switch"
+      role="switch"
+      aria-checked={dark}
+      aria-label="Тёмная тема"
+      title="Сменить тему"
+      onClick={toggle}
+    >
+      <Moon size={18} />
+      <Sun size={18} />
+    </button>
+  );
+}
+
 export function Topbar({
   go,
   panel,
@@ -115,6 +154,7 @@ export function Topbar({
                 : "Локально в браузере")}
       </div>
       <div className="topbar__actions">
+        <ThemeSwitch />
         <div className="history-controls" aria-label="История изменений">
           <button
             className="icon-button"
@@ -217,7 +257,13 @@ export function Sidebar({
             {phase.ids.map((id) => {
               const step = steps.find((item) => item.id === id)!;
               const checks = review.audit.filter((a) => a.step === id);
-              const complete = checks.length > 0 && checks.every((a) => a.ok);
+              const complete =
+                id === "overview"
+                  ? Boolean(session.project.title.trim() && session.project.title !== "Новое исследование")
+                  : id === "audit"
+                    ? review.readiness === 100 &&
+                      reviewerQuestions.every(({ id }) => filled(session.project.reviewResponses[id] || ""))
+                    : checks.length > 0 && checks.every((a) => a.ok);
               return (
                 <button
                   key={id}

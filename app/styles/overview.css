@@ -5,8 +5,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: #e2eee6;
-  border: 1px solid #cfdfd6;
+  background: var(--mint);
+  border: 1px solid var(--line);
   padding: 26px var(--pad);
   border-radius: 18px;
   margin-bottom: var(--gap);
@@ -24,17 +24,13 @@
   max-width: 47%;
 }
 .overview-head h1 {
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  font-weight: 650;
+  font-weight: 500;
   margin-top: 10px;
-  font-size: clamp(28px, 2.6vw, 42px);
+  font-size: clamp(28px, 3.2vw, 52px);
 }
 .overview-head p {
   font-size: 14px;
-  color: #40564c;
+  color: var(--muted);
   margin-top: 9px;
 }
 .overview-head p span {
@@ -64,9 +60,7 @@
   color: var(--accent);
 }
 .template-picker {
-  margin-top: 24px;
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
+  margin-bottom: var(--gap);
 }
 .template-picker summary {
   color: var(--accent);
@@ -79,6 +73,8 @@
   grid-template-columns: 1fr auto;
   padding: 12px;
   border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 .template-picker button:hover {
   background: var(--paper);
@@ -148,47 +144,6 @@
   padding: 9px 0;
   justify-content: space-between;
 }
-.phase-list {
-  padding: 20px 21px 8px;
-}
-.phase-list h2 {
-  font-size: 18px;
-  margin-bottom: 9px;
-}
-.phase-list button {
-  display: grid;
-  width: 100%;
-  align-items: center;
-  grid-template-columns: 20px 1fr auto;
-  gap: 7px 12px;
-  padding: 10px 0;
-}
-.phase-list button:hover {
-  color: var(--accent);
-  text-decoration: underline;
-}
-.phase-list button svg,
-.phase-list button b {
-  color: var(--accent);
-}
-.phase-list button b {
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-.phase-list .progress {
-  grid-column: 2/-1;
-  height: 5px;
-}
-.phase-list .quiet-tool {
-  margin-top: 10px;
-  border-top: 1px solid var(--line);
-  min-height: 52px;
-  color: var(--accent);
-  font-weight: 610;
-}
-.overview-next .privacy-note {
-  padding: 0 5px;
-}
 @container (max-width:1020px) {
   .overview-head::before {
     right: 23%;
@@ -226,9 +181,6 @@
     grid-template-columns: 1fr 1fr;
     align-items: start;
   }
-  .phase-list {
-    grid-area: 1/2/3;
-  }
 }
 @container (max-width:640px) {
   .overview-head {
@@ -251,7 +203,7 @@
     font-size: 13px;
   }
   .overview-head h1 {
-    font-size: 25px;
+    font-size: 32px;
   }
   .overview-readiness {
     margin-top: 16px;
@@ -273,15 +225,9 @@
   .overview-form .form-grid {
     grid-template-columns: 1fr;
   }
-  .phase-list {
-    grid-area: auto;
-  }
+
   .passport-head {
     margin-bottom: 18px;
-  }
-  .template-picker {
-    margin-top: 16px;
-    padding-top: 8px;
   }
 }
 @container (max-width:390px) {
@@ -293,5 +239,87 @@
   }
   .overview-readiness small {
     max-width: 135px;
+  }
+}
+
+.meter {
+  position: relative;
+  width: 84px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.meter svg {
+  width: 100%;
+  stroke-width: 6;
+}
+.meter strong {
+  position: absolute;
+  font-size: 21px;
+  font-variant-numeric: tabular-nums;
+}
+.phase-tiles,
+.template-picker > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.template-picker > div {
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  margin-top: 8px;
+}
+.phase-tiles button,
+.quiet-tool {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  font-weight: 570;
+}
+.phase-tiles svg,
+.phase-tiles b,
+.quiet-tool {
+  color: var(--accent);
+}
+.phase-tiles .progress {
+  grid-column: 1/-1;
+  height: 5px;
+}
+.phase-tiles button:hover,
+.quiet-tool:hover,
+.template-picker button:hover {
+  border-color: var(--accent);
+  background: var(--mint);
+  color: var(--ink);
+}
+[data-theme="atelier-dark"] .overview-head::before {
+  filter: brightness(1.55);
+  opacity: 0.65;
+}
+@container (max-width:810px) {
+  .phase-tiles {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .phase-tiles button {
+    padding: 12px;
+    gap: 7px;
+    font-size: 13px;
+  }
+  .overview-next {
+    grid-row: 1;
+  }
+}
+@container (max-width:380px) {
+  .phase-tiles button {
+    grid-template-columns: 1fr auto;
+  }
+  .phase-tiles svg {
+    display: none;
   }
 }

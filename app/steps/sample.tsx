@@ -1,6 +1,74 @@
-import { buildRecruitmentStressScenario } from "../research-metrics";
+import { useState } from "react";
+import { buildRecruitmentStressScenario, type RecruitmentEstimate } from "../research-metrics";
 import { StepProps } from "../project";
 import { Field, SectionHead, Tip } from "../ui";
+
+function Funnel({ plan }: { plan: RecruitmentEstimate }) {
+  const [start, setStart] = useState<number | null>(null);
+  const invited = start ?? plan.invited;
+  const retained = invited * (1 - plan.attritionRate / 100);
+  const clean = retained * (1 - plan.invalidRate / 100);
+  const stages = [
+    ["Стартовый набор", invited],
+    [`После отсева (${plan.attritionRate}%)`, retained],
+    [`Чистая выборка N (−${plan.invalidRate}%)`, clean],
+  ] as const;
+  return (
+    <section className="form-card funnel">
+      <div>
+        <h3>Симулятор отсева</h3>
+        <Field label="Сколько человек удастся пригласить?">
+          <input
+            type="number"
+            min={0}
+            max={400000000}
+            value={invited}
+            onChange={(e) =>
+              setStart(
+                e.target.value === ""
+                  ? null
+                  : Math.min(400000000, Math.max(0, Math.round(Number(e.target.value)))),
+              )
+            }
+          />
+        </Field>
+        <button className="text-button" onClick={() => setStart(null)}>
+          Взять плановый набор
+        </button>
+      </div>
+      <figure aria-live="polite">
+        <svg viewBox="0 0 320 150" aria-hidden="true">
+          {stages.map(([label, n], i) => {
+            const half = (50 * n) / (invited || 1);
+            const bottom = (50 * (stages[i + 1]?.[1] ?? n)) / (invited || 1);
+            return (
+              <g key={label} transform={`translate(52 ${i * 50})`}>
+                <polygon
+                  fill={["var(--amber)", "var(--coral)", "var(--accent)"][i]}
+                  points={`${-half},0 ${half},0 ${bottom},46 ${-bottom},46`}
+                />
+                <text x="66" y="17" fill="var(--muted)" fontSize="13">
+                  {label}
+                </text>
+                <text x="66" y="40" fill="var(--ink)" fontWeight="600" fontSize="18">
+                  {Math.round(n)}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+        <figcaption>
+          Ожидаемое число пригодных наблюдений ≈ {Math.round(clean)} при цели {plan.targetN}. Потери
+          применяются последовательно.
+        </figcaption>
+      </figure>
+      <p className="power-warning">
+        Прогноз набора не гарантирует статистическую мощность. Для проверки гипотез рассчитайте N под основной
+        тест с учётом α, размера эффекта и структуры групп.
+      </p>
+    </section>
+  );
+}
 
 export function SampleStep({ project, update, estimated }: StepProps & { estimated: number }) {
   const nonPower =
@@ -154,6 +222,7 @@ export function SampleStep({ project, update, estimated }: StepProps & { estimat
           </p>
         </div>
       </div>
+      <Funnel plan={scenario.base} />
       <div className={`field-stress field-stress--${scenario.level}`}>
         <div>
           <span className="eyebrow eyebrow--light">Полевой стресс-тест</span>

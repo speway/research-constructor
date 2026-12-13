@@ -1,21 +1,52 @@
+import { designOptions, timePlans } from "../workflow";
 import { CircleHelp, ShieldCheck } from "lucide-react";
 import { experimentDesigns, experimentNorms, experimentThreats } from "../research-data";
 import { experimentReadiness } from "../research-logic";
 import { StepProps } from "../project";
 import { Field, SectionHead, Tip } from "../ui";
 
-export function DesignStep({ project, update }: StepProps) {
-  const options = [
-    ["correlational", "Корреляционный", "Наблюдаем связи без вмешательства"],
-    ["comparative", "Сравнительный", "Сопоставляем существующие группы"],
-    ["experimental", "Экспериментальный", "Манипулируем фактором и контролируем условия"],
-    ["qualitative", "Качественный", "Исследуем опыт, смыслы и процессы"],
-    ["mixed", "Смешанный", "Соединяем количественные и качественные данные"],
-    ["quasi", "Квазиэкспериментальный", "Есть воздействие, но рандомизация ограничена"],
-    ["longitudinal", "Лонгитюдный", "Изучаем изменение и временную последовательность"],
-    ["review", "Систематический обзор", "Синтезируем исследования по прозрачному протоколу"],
-    ["psychometric", "Психометрический", "Проверяем структуру и качество измерения"],
-  ];
+const comparisons = [
+  {
+    design: "experimental",
+    name: "Эксперимент (РКИ)",
+    time: "pre-post",
+    control: "Случайное распределение и единый протокол снижают риск систематических различий групп.",
+    claim: "Причинный эффект при соблюдении условий рандомизации и контроля.",
+    risk: "Эффект Хоторна, нарушение протокола, разный отсев в группах.",
+  },
+  {
+    design: "quasi",
+    name: "Квазиэксперимент",
+    time: "pre-post",
+    control: "Сопоставление групп до и после воздействия помогает учесть исходные различия.",
+    claim: "Оценка эффекта при обоснованных допущениях о динамике без вмешательства.",
+    risk: "История, самоотбор и разные исходные тенденции.",
+  },
+  {
+    design: "correlational",
+    name: "Корреляционный",
+    time: "cross-sectional",
+    control: "Единый срез и учёт заранее выбранных смешивающих факторов позволяют сравнить показатели.",
+    claim: "Связь без установления направления причинности.",
+    risk: "Обратная причинность и неучтённые факторы.",
+  },
+  {
+    design: "longitudinal",
+    name: "Лонгитюдный",
+    time: "longitudinal",
+    control: "Повторные измерения у тех же людей по единому графику позволяют проследить динамику.",
+    claim: "Временная последовательность и связь изменений без доказательства причины.",
+    risk: "Избирательный отсев, история и привыкание к тесту.",
+  },
+];
+
+export function DesignStep({
+  project,
+  update,
+  apply,
+}: StepProps & {
+  apply: (patch: Pick<StepProps["project"], "design" | "time" | "designRationale">) => void;
+}) {
   const intervention = ["experimental", "quasi"].includes(project.design);
   const cockpit = experimentReadiness({
     manipulation: project.manipulation,
@@ -40,8 +71,55 @@ export function DesignStep({ project, update }: StepProps) {
         title="Дизайн исследования"
         text="Укажите тип дизайна, временную схему и условия проведения. Дизайн определяет границы причинных и обобщающих выводов."
       />
+      <details className="comparison form-card">
+        <summary>Сравнитель дизайнов исследования</summary>
+        <p>
+          Применение изменит дизайн и временной план. Текст карточки дополнит ваше обоснование. Проверьте его
+          на материале проекта.
+        </p>
+        <div className="comparison-grid">
+          {comparisons.map(({ design, name, time, control, claim, risk }) => {
+            const note = [name + ". " + control, claim, "Риски — " + risk].join(" ");
+            const included = project.designRationale.includes(note);
+            const applied = included && project.design === design && project.time === time;
+            return (
+              <article key={design}>
+                <h3>{name}</h3>
+                <small>{timePlans[time]}</small>
+                <p>
+                  <b>Контроль угроз валидности</b>
+                  {control}
+                </p>
+                <p>
+                  <b>Допустимый вывод</b>
+                  {claim}
+                </p>
+                <p>
+                  <b>Типичные риски</b>
+                  {risk}
+                </p>
+                <button
+                  className="button button--soft"
+                  disabled={applied}
+                  onClick={() =>
+                    apply({
+                      design,
+                      time,
+                      designRationale: included
+                        ? project.designRationale
+                        : [project.designRationale, note].filter(Boolean).join("\n\n"),
+                    })
+                  }
+                >
+                  {applied ? "Применено" : "Применить к проекту"}
+                </button>
+              </article>
+            );
+          })}
+        </div>
+      </details>
       <div className="choice-grid">
-        {options.map(([id, title, text]) => (
+        {designOptions.map(([id, title, text]) => (
           <button
             key={id}
             aria-pressed={project.design === id}
@@ -57,10 +135,11 @@ export function DesignStep({ project, update }: StepProps) {
       <div className="form-card form-grid">
         <Field label="Временной план">
           <select value={project.time} onChange={(e) => update("time", e.target.value)}>
-            <option value="cross-sectional">Одномоментный срез</option>
-            <option value="longitudinal">Лонгитюдный</option>
-            <option value="pre-post">До и после воздействия</option>
-            <option value="retrospective">Ретроспективный</option>
+            {Object.entries(timePlans).map(([id, label]) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
           </select>
         </Field>
         <Field label="Среда сбора">

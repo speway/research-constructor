@@ -109,6 +109,20 @@ export function Modal({
       ref={ref}
       aria-label={label}
       className={className}
+      onKeyDown={(event) => {
+        if (event.key !== "Tab") return;
+        const controls = Array.from(
+          event.currentTarget.querySelectorAll<HTMLElement>(
+            'button:enabled, input:enabled, textarea:enabled, select:enabled, a[href], summary, [tabindex="0"]',
+          ),
+        ).filter((element) => element.tabIndex >= 0 && element.getClientRects().length);
+        const first = controls[0],
+          last = controls.at(-1);
+        if (document.activeElement === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }}
       onCancel={(e) => {
         e.preventDefault();
         close();

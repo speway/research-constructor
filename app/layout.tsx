@@ -18,7 +18,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ru">
+    <html lang="ru" data-theme="monograph" suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try {
+          if (localStorage.getItem("research-constructor-theme") === "atelier-dark")
+            document.documentElement.dataset.theme = "atelier-dark";
+        } catch {}`,
+          }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

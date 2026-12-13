@@ -3,7 +3,7 @@
   top: -100px;
   left: 12px;
   z-index: 20;
-  background: white;
+  background: var(--surface);
   padding: 12px;
 }
 .skip:focus {
@@ -30,7 +30,7 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  background: white;
+  background: var(--surface);
   height: var(--bar);
   border-bottom: 1px solid var(--line);
   padding-inline: 24px;
@@ -53,7 +53,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  color: white;
+  color: var(--on-accent);
   background: var(--accent);
   border-radius: 13px 13px 13px 4px;
   font:
@@ -79,7 +79,7 @@ kbd {
   padding: 2px 7px;
   font-family: inherit;
   font-size: 12px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 6px;
 }
@@ -113,7 +113,7 @@ kbd {
   left: 0;
   width: var(--rail);
   border-right: 1px solid var(--line);
-  background: #eef1ed;
+  background: var(--paper-deep);
 }
 .sidebar-content {
   height: 100%;
@@ -156,7 +156,7 @@ kbd {
 }
 .nav-phase h2::after {
   content: "";
-  background: #d3dcd5;
+  background: linear-gradient(90deg, var(--line), transparent);
   height: 1px;
   flex: 1;
 }
@@ -174,7 +174,7 @@ kbd {
 }
 .nav-item svg,
 .sidebar__tools svg {
-  color: #4b635a;
+  color: var(--muted);
 }
 .nav-item svg:last-child {
   margin-left: auto;
@@ -182,11 +182,11 @@ kbd {
 }
 .nav-item:hover,
 .sidebar__tools :is(button, summary):hover {
-  background: #e0e8e3;
+  background: var(--paper-deep);
 }
 .nav-item[aria-current] {
-  color: #0c584b;
-  background: #cfe7df;
+  color: var(--accent);
+  background: var(--mint);
   font-weight: 640;
 }
 .nav-item[aria-current] svg {
@@ -296,10 +296,10 @@ kbd {
 .signal-mini {
   padding: 14px;
   border-radius: 12px;
-  background: #fff3db;
+  background: var(--warning-bg);
 }
 .signal-mini--critical {
-  background: #fbe8e6;
+  background: var(--danger-bg);
 }
 .signal-mini--good {
   background: var(--mint);
@@ -359,7 +359,7 @@ kbd {
   z-index: 12;
   border-radius: 12px;
   padding: 13px 18px;
-  color: white;
+  color: var(--on-accent);
   background: var(--ink);
   font-size: 14px;
 }
@@ -458,7 +458,7 @@ kbd {
     position: fixed;
     inset: auto 0 0;
     z-index: 9;
-    background: white;
+    background: var(--surface);
     height: var(--bottom);
     padding: 4px 5px calc(4px + env(safe-area-inset-bottom));
     border-top: 1px solid var(--line);
@@ -475,7 +475,7 @@ kbd {
   }
   .mobile-phase-nav [aria-current] {
     background: var(--mint);
-    color: #104f44;
+    color: var(--accent);
     font-weight: 620;
   }
 }
@@ -580,5 +580,44 @@ kbd {
   }
   .app-shell {
     padding-bottom: 0;
+  }
+}
+
+.theme-switch .lucide-sun,
+[data-theme="atelier-dark"] .theme-switch .lucide-moon {
+  display: none;
+}
+[data-theme="atelier-dark"] .theme-switch .lucide-sun {
+  display: block;
+}
+.topbar__project:has(.lucide-lock-keyhole),
+.privacy-note {
+  background: var(--mint);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 12px;
+}
+.nav-item:hover,
+.sidebar__tools :is(button, summary):hover,
+.quick-search:hover {
+  color: var(--ink);
+}
+@media (max-width: 1280px) {
+  .topbar__actions .button span {
+    display: none;
+  }
+  .topbar__actions .button {
+    width: 44px;
+    padding: 0;
+  }
+}
+@media (max-width: 400px) {
+  .topbar__actions :is(.icon-button, .button) {
+    width: 39px;
+  }
+}
+@media (max-width: 350px) {
+  .brand__mark {
+    display: none;
   }
 }

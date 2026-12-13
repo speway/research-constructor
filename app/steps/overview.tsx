@@ -38,7 +38,26 @@ export function OverviewStep({
           </p>
         </div>
         <div className="overview-readiness">
-          <div className="meter" style={{ "--score": readiness * 3.6 + "deg" } as React.CSSProperties}>
+          <div
+            className="meter"
+            role="meter"
+            aria-label="Готовность плана"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={readiness}
+          >
+            <svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
+              <circle cx="40" cy="40" r="36" stroke="var(--line)" />
+              <circle
+                cx="40"
+                cy="40"
+                r="36"
+                stroke="var(--accent)"
+                pathLength="100"
+                strokeDasharray={`${readiness} 100`}
+                transform="rotate(-90 40 40)"
+              />
+            </svg>
             <strong>{readiness}%</strong>
           </div>
           <div>
@@ -49,6 +68,33 @@ export function OverviewStep({
           </div>
         </div>
       </section>
+      <section className="phase-tiles" aria-label="Этапы исследования">
+        {phaseHealth.map((phase, i) => {
+          const Icon = phaseIcons[i];
+          return (
+            <button key={phase.title} title={phase.text} onClick={() => go(phase.ids[0])}>
+              <Icon size={19} />
+              <span>{phase.title}</span>
+              <b>{phase.score}%</b>
+              <span className="progress">
+                <i style={{ width: phase.score + "%" }} />
+              </span>
+            </button>
+          );
+        })}
+      </section>
+      <details className="template-picker">
+        <summary>Быстрые шаблоны исследования</summary>
+        <div>
+          {projectTemplates.map((template) => (
+            <button key={template.id} onClick={() => applyTemplate(template)}>
+              <strong>{template.label}</strong>
+              <span>{template.description}</span>
+              <ArrowRight size={15} />
+            </button>
+          ))}
+        </div>
+      </details>
       <div className="overview-workspace">
         <section className="overview-form form-card">
           <div className="passport-head">
@@ -118,18 +164,6 @@ export function OverviewStep({
               />
             </Field>
           </div>
-          <details className="template-picker">
-            <summary>Начать с шаблона</summary>
-            <div>
-              {projectTemplates.map((template) => (
-                <button key={template.id} onClick={() => applyTemplate(template)}>
-                  <strong>{template.label}</strong>
-                  <span>{template.description}</span>
-                  <ArrowRight size={15} />
-                </button>
-              ))}
-            </div>
-          </details>
         </section>
         <aside className="overview-next">
           <div className="next-box">
@@ -162,27 +196,12 @@ export function OverviewStep({
               </details>
             )}
           </div>
-          <section className="phase-list">
-            <h2>Этапы исследования</h2>
-            {phaseHealth.map((phase, i) => {
-              const Icon = phaseIcons[i];
-              return (
-                <button key={phase.title} title={phase.text} onClick={() => go(phase.ids[0])}>
-                  <Icon size={19} />
-                  <span>{phase.title}</span>
-                  <b>{phase.score}%</b>
-                  <span className="progress">
-                    <i style={{ width: phase.score + "%" }} />
-                  </span>
-                </button>
-              );
-            })}
-            <button className="quiet-tool" onClick={openLab}>
-              <Radar size={20} />
-              Радар проекта
-              <ArrowRight size={17} />
-            </button>
-          </section>
+          <button className="quiet-tool" onClick={openLab}>
+            <Radar size={20} />
+            Радар проекта
+            <ArrowRight size={17} />
+          </button>
+
           <PrivacyNote privateSession={privateSession} />
         </aside>
       </div>

@@ -181,7 +181,13 @@ export default function ResearchConstructor() {
           {active === "logic" && <LogicStep project={project} update={update} />}
           {active === "evidence" && <EvidenceStep project={project} update={update} />}
           {active === "variables" && <VariablesStep project={project} update={update} />}
-          {active === "design" && <DesignStep project={project} update={update} />}
+          {active === "design" && (
+            <DesignStep
+              apply={(patch) => session.replaceProject({ ...project, ...patch })}
+              project={project}
+              update={update}
+            />
+          )}
           {active === "sample" && <SampleStep project={project} update={update} estimated={estimated} />}
           {active === "methods" && (
             <MethodsStep
@@ -207,7 +213,16 @@ export default function ResearchConstructor() {
           )}
           {active === "ethics" && <EthicsStep project={project} update={update} copyConsent={copyConsent} />}
           {active === "report" && (
-            <ReportStep project={project} update={update} readiness={readiness} exportDocx={downloadDocx} />
+            <ReportStep
+              preview={panel === "passport"}
+              showPreview={() => open("passport")}
+              close={close}
+              exportJson={() => saveJson(false)}
+              project={project}
+              update={update}
+              readiness={readiness}
+              exportDocx={downloadDocx}
+            />
           )}
           {active === "audit" && (
             <AuditStep
@@ -264,6 +279,7 @@ export default function ResearchConstructor() {
           update={update}
           close={close}
           go={go}
+          audit={audit}
           traceNodes={traceNodes}
           readiness={readiness}
           feasibility={feasibility}

@@ -274,7 +274,7 @@ export const projectTemplates: ProjectTemplate[] = [
   {
     id: "survey",
     title: "Связи и предикторы",
-    label: "Опросное исследование",
+    label: "Корреляционный",
     description: "Корреляционный проект: конструкты, операционализация, выборка и регрессионная логика.",
     patch: {
       pathway: "quantitative",
@@ -286,6 +286,19 @@ export const projectTemplates: ProjectTemplate[] = [
       sampleSize: 180,
       analysis: "regression",
       reportingStandard: "jars-quant",
+    },
+  },
+  {
+    id: "quasi",
+    title: "Сравнение изменений",
+    label: "Квазиэксперимент",
+    description: "Сравнение существующих групп до и после вмешательства без рандомизации.",
+    patch: {
+      pathway: "quantitative",
+      design: "quasi",
+      time: "pre-post",
+      setting: "field",
+      groupCount: "2",
     },
   },
   {

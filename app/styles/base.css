@@ -1,7 +1,13 @@
 :root {
   --paper: #f4f5f2;
   --paper-deep: #e9ece8;
-  --surface: #fff;
+  --surface: #fcfdfb;
+  --on-accent: white;
+  --accent-hover: #105348;
+  --warning: #75420a;
+  --warning-bg: #fff2dd;
+  --danger-bg: #f9e7e3;
+  color-scheme: light;
   --ink: #1d2522;
   --muted: #505f59;
   --accent: #17695b;
@@ -21,6 +27,32 @@
   color: var(--ink);
   background: var(--paper);
   scroll-padding-block: calc(var(--bar) + 14px) calc(var(--bottom) + 16px);
+}
+:root[data-theme="atelier-dark"] {
+  color-scheme: dark;
+  --paper: #101715;
+  --surface: #17211e;
+  --paper-deep: #202f2b;
+  --ink: #ecf0ed;
+  --muted: #b5c6bf;
+  --line: #273632;
+  --control: #708b80;
+  --accent: #3db59e;
+  --accent-hover: #65cbb5;
+  --on-accent: #101715;
+  --mint: #19342d;
+  --amber: #e8b866;
+  --coral: #e07d73;
+  --warning: #efc17a;
+  --warning-bg: #392e20;
+  --danger: #f39990;
+  --danger-bg: #402726;
+}
+h1,
+.passport-head h2,
+.passport-preview h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 500;
 }
 * {
   min-width: 0;
@@ -86,7 +118,7 @@ h1 + p {
   margin-top: 6px;
 }
 ::selection {
-  background: #cdeadd;
+  background: var(--mint);
   color: var(--ink);
 }
 button,
@@ -116,7 +148,7 @@ a:hover {
 }
 button:disabled {
   cursor: not-allowed;
-  color: #64706c;
+  color: var(--muted);
   background: transparent;
 }
 summary {
@@ -147,7 +179,7 @@ details[open] > summary::after {
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
-  box-shadow: 0 0 0 3px white;
+  box-shadow: 0 0 0 3px var(--surface);
 }
 main:focus {
   outline: none;
@@ -179,33 +211,33 @@ main:focus {
   opacity: 0.52;
 }
 .button--ghost {
-  border: 1px solid #c4cfc9;
-  background: white;
+  border: 1px solid var(--line);
+  background: var(--surface);
 }
 .button--soft,
 .text-button,
 .button--ghost:enabled:hover,
 .icon-button:enabled:hover {
   background: var(--mint);
-  color: #10584c;
+  color: var(--accent);
 }
 .button--soft:enabled:hover,
 .text-button:hover {
-  background: #c4e3da;
+  background: var(--paper-deep);
 }
 .button--ink {
-  color: white;
+  color: var(--on-accent);
   background: var(--accent);
 }
 .button--ink:hover {
-  background: #105348;
+  background: var(--accent-hover);
 }
 .button--danger {
   background: var(--danger);
-  color: white;
+  color: var(--on-accent);
 }
 .button--amber {
-  color: var(--ink);
+  color: #1d2522;
   background: var(--amber);
 }
 .button--amber:hover {
@@ -222,7 +254,7 @@ main:focus {
 .chip {
   border-radius: 24px;
   padding: 8px 14px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   font-size: 13px;
 }
@@ -231,7 +263,7 @@ main:focus {
 }
 .chip--active {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 :where(input:not([type="checkbox"]), select, textarea) {
   width: 100%;
@@ -239,7 +271,7 @@ main:focus {
   padding: 10px 13px;
   border-radius: 9px;
   color: var(--ink);
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--control);
   font-size: 15px;
   line-height: 1.5;
@@ -247,7 +279,7 @@ main:focus {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #5e6d67;
+  color: var(--muted);
   opacity: 1;
 }
 textarea {
@@ -276,14 +308,13 @@ input[type="date"] {
 .variable-card,
 .evidence-record,
 .decision-log > article,
-.phase-list,
 .inspector__sticky,
 .prereg-card,
 .checklist,
 .consent-builder,
 .red-team-lab,
 .killer-questions {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: var(--pad);
@@ -316,7 +347,7 @@ input[type="date"] {
   align-items: center;
   gap: 10px;
   padding: 0 4px 0 14px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--control);
   border-radius: 10px;
   color: var(--muted);
@@ -333,7 +364,7 @@ input[type="date"] {
 }
 .progress {
   height: 6px;
-  background: #e0e7e3;
+  background: var(--line);
   border-radius: 6px;
   display: block;
 }
@@ -344,21 +375,19 @@ input[type="date"] {
   background: var(--accent);
   transition: width 0.25s;
 }
-.meter,
 .audit-ring {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: conic-gradient(var(--accent) var(--score), #c6d9d2 0);
+  background: conic-gradient(var(--accent) var(--score), var(--line) 0);
   width: 76px;
   aspect-ratio: 1;
   flex: none;
 }
-.meter strong,
 .audit-ring > span {
   display: grid;
   place-content: center;
-  background: #edf5ef;
+  background: var(--mint);
   width: 85%;
   height: 85%;
   border-radius: 50%;

@@ -83,7 +83,7 @@
   padding: 18px;
   border-radius: 13px;
   background: var(--mint);
-  color: #154f44;
+  color: var(--accent);
   font-size: 14px;
 }
 :is(
@@ -103,14 +103,14 @@
 }
 .conflict-note,
 .stress-verdict--warning {
-  background: #fff1d6;
-  color: #734613;
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 .data-ban,
 .restricted-warning,
 .stress-verdict--critical {
-  background: #f9e7e3;
-  color: #7c342c;
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 .data-ban strong,
 .red-team-score,
@@ -190,7 +190,7 @@
   font-weight: 600;
 }
 .protocol-flow b {
-  background: white;
+  background: var(--surface);
 }
 .topic-lab {
   margin-top: 20px;
@@ -232,8 +232,8 @@
 }
 .topic-signal > span,
 .audit-item > span {
-  background: #ffedcb;
-  color: #75420a;
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 .topic-signal--ok > span,
 .audit-item--ok > span,
@@ -292,7 +292,7 @@
 .hypothesis,
 .audit-item,
 .signal-card {
-  background: white;
+  background: var(--surface);
   border-radius: 12px;
   padding: 14px;
   border: 1px solid var(--line);
@@ -379,7 +379,7 @@
   gap: 8px;
   border-radius: 14px;
   padding: 18px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   font-size: 14px;
   font-weight: 410;
@@ -435,12 +435,10 @@
     .threat-card--active,
     .method-card--selected
   ) {
-  background: #e5f2ec;
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--mint);
 }
 .step-page :is([aria-pressed="true"], .threat-card--active) :is(small, p) {
-  color: #394f47;
+  color: var(--muted);
 }
 .choice-card__radio,
 .standard-card > span {
@@ -611,7 +609,7 @@
   text-align: center;
 }
 .audit-ring small {
-  color: #38534a;
+  color: var(--ink);
 }
 .signal-card {
   display: grid;
@@ -627,7 +625,7 @@
   color: var(--danger);
 }
 .signal-card--warning > span {
-  color: #825013;
+  color: var(--warning);
 }
 .red-team-lab {
   padding: 0;
@@ -789,4 +787,66 @@
   .field-stress__metrics > article {
     flex-basis: 110px;
   }
+}
+
+.comparison {
+  padding-block: 10px;
+}
+.comparison summary {
+  font-size: 17px;
+  color: var(--accent);
+}
+.comparison-grid,
+.funnel,
+.coherence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(265px, 100%), 1fr));
+  gap: 14px;
+  align-items: center;
+}
+.comparison-grid {
+  margin-block: 16px;
+  align-items: stretch;
+}
+.comparison-grid article,
+.coherence {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.comparison-grid article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+}
+.comparison-grid b {
+  display: block;
+  color: var(--ink);
+}
+.comparison-grid button {
+  margin-top: auto;
+}
+.funnel > div,
+.coherence > div {
+  display: grid;
+  gap: 12px;
+}
+.funnel svg,
+.coherence svg {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+}
+.funnel figcaption {
+  font-size: 14px;
+  color: var(--muted);
+}
+.power-warning {
+  grid-column: 1/-1;
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-radius: 10px;
+  padding: 14px;
 }

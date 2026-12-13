@@ -1,14 +1,26 @@
+import { designOptions, timePlans } from "../workflow";
 import { ArrowRight, Check, CircleHelp, Download } from "lucide-react";
-import { reportingStandards } from "../research-data";
+import { analysisGuide, reportingStandards } from "../research-data";
 import { StepProps } from "../project";
-import { Field, SectionHead } from "../ui";
+import { Modal, Field, SectionHead } from "../ui";
 
 export function ReportStep({
   project,
   update,
   readiness,
+  preview,
+  showPreview,
+  close,
+  exportJson,
   exportDocx,
-}: StepProps & { readiness: number; exportDocx: () => void }) {
+}: StepProps & {
+  preview: boolean;
+  showPreview: () => void;
+  close: () => void;
+  exportJson: () => void;
+  readiness: number;
+  exportDocx: () => void;
+}) {
   const standard = reportingStandards.find((item) => item.id === project.reportingStandard);
   const localVolume =
     project.level === "Курсовая работа"
@@ -26,6 +38,78 @@ export function ReportStep({
         title="Отчёт и защита"
         text="Сопоставьте структуру работы со стандартом отчётности. Отдельно укажите ограничения, допустимые выводы и способ представления результатов."
       />
+      <button className="button button--ink" onClick={showPreview}>
+        Предпросмотр паспорта пререгистрации
+      </button>
+      {preview && (
+        <Modal className="passport-preview" label="Паспорт пререгистрации" close={close}>
+          <button className="text-button" onClick={close}>
+            Закрыть
+          </button>
+          <h2>{project.title}</h2>
+          <p>
+            Черновик в стиле OSF / AsPredicted. Регистрация не отправляется. DOCX содержит полный план, JSON —
+            полную копию проекта с личными полями.
+          </p>
+          <dl>
+            {[
+              ["Вопрос", project.question],
+              [
+                "Гипотезы",
+                project.hypotheses
+                  .map((h) => h.text)
+                  .filter(Boolean)
+                  .join("\n"),
+              ],
+              [
+                "Дизайн и время",
+                [
+                  designOptions.find(([id]) => id === project.design)?.[1] ?? project.design,
+                  timePlans[project.time] ?? project.time,
+                ].join(" · "),
+              ],
+              ["Обоснование дизайна", project.designRationale],
+              ["Первичный исход", project.primaryOutcome],
+              ["Плановый объём", String(project.sampleSize)],
+              ["Критерии исключения", project.exclusion],
+              ["Остановка набора", project.stoppingRule],
+              ["Процедура", project.procedure],
+              [
+                "Анализ",
+                analysisGuide.find((item) => item.id === project.analysis)?.title ?? project.analysis,
+              ],
+              ["Предпосылки", project.assumptionPlan],
+              ["Пропуски", project.missingData],
+              ["Изменения плана", project.decisionLog.map((item) => item.decision).join("\n")],
+            ].map(([label, value]) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value.trim() || "Не заполнено"}</dd>
+              </div>
+            ))}
+          </dl>
+          <div className="button-row">
+            <button
+              className="button button--ink"
+              onClick={() => {
+                close();
+                exportDocx();
+              }}
+            >
+              Скачать DOCX
+            </button>
+            <button
+              className="button button--ghost"
+              onClick={() => {
+                close();
+                exportJson();
+              }}
+            >
+              Скачать JSON
+            </button>
+          </div>
+        </Modal>
+      )}
       <div className="local-report-head">
         <div>
           <span className="eyebrow eyebrow--light">Учебный профиль ТФ МГУ</span>

@@ -4,17 +4,87 @@ import { buildRecruitmentStressScenario, evidenceHealth } from "../research-metr
 import { StepId, StepProps, TraceNode } from "../project";
 import { Field, Modal } from "../ui";
 
+type Checks = { step: StepId; label: string; ok: boolean }[];
+const axes: [string, StepId[]][] = [
+  ["Вопрос", ["logic"]],
+  ["Механизм", ["evidence"]],
+  ["Измерение", ["variables", "methods"]],
+  ["Дизайн", ["design", "protocol"]],
+  ["Анализ", ["analysis"]],
+  ["Этика & Данные", ["ethics"]],
+];
+
+export function CoherenceRadar({ audit, go }: { audit: Checks; go: (step: StepId) => void }) {
+  const scores = axes.map(([label, steps]) => {
+    const checks = audit.filter((item) => steps.includes(item.step));
+    const missing = checks.filter((item) => !item.ok);
+    return { label, score: 1 - missing.length / checks.length, next: missing[0] };
+  });
+  const weakest = scores.reduce((a, b) => (a.score <= b.score ? a : b));
+  const point = (i: number, radius: number) => {
+    const angle = (i * Math.PI) / 3;
+    return [180 + Math.sin(angle) * radius, 124 - Math.cos(angle) * radius];
+  };
+  const polygon = (scale?: number) =>
+    scores.map(({ score }, i) => point(i, 84 * (scale ?? score)).join(",")).join(" ");
+  return (
+    <section className="coherence">
+      <svg
+        viewBox="0 0 360 258"
+        role="img"
+        aria-label={scores.map((a) => a.label + " " + Math.round(a.score * 100) + "%").join(", ")}
+      >
+        {[0.25, 0.5, 0.75, 1].map((scale) => (
+          <polygon key={scale} points={polygon(scale)} fill="none" stroke="var(--control)" strokeWidth=".8" />
+        ))}
+        <polygon points={polygon()} fill="var(--accent)" fillOpacity=".2" stroke="var(--accent)" />
+        {scores.map(({ label, score }, i) => {
+          const [x, y] = point(i, 84);
+          const [cx, cy] = point(i, 84 * score);
+          const [tx, ty] = point(i, 111);
+          return (
+            <g key={label}>
+              <line x1="180" y1="124" x2={x} y2={y} stroke="var(--control)" strokeDasharray="2 4" />
+              <circle cx={cx} cy={cy} r="4" fill="var(--accent)" />
+              <text x={tx} y={ty} textAnchor="middle" fontSize="13" fill="var(--ink)">
+                {label}
+                <tspan x={tx} dy="16" fontWeight="650">
+                  {Math.round(score * 100)}%
+                </tspan>
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <div>
+        <h3>{weakest.next ? "Уточните блок «" + weakest.label + "»" : "Все шесть направлений заполнены"}</h3>
+        <p>Проценты показывают долю выполненных пунктов аудита, а не научное качество.</p>
+        {weakest.next && (
+          <>
+            <p>Проверьте критерий «{weakest.next.label}».</p>
+            <button className="button button--soft" onClick={() => go(weakest.next.step)}>
+              Перейти к блоку →
+            </button>
+          </>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export function ResearchLab({
   project,
   update,
   close,
   go,
+  audit,
   traceNodes,
   readiness,
   feasibility,
 }: StepProps & {
   close: () => void;
   go: (id: StepId, section?: "matrix" | "decisions") => void;
+  audit: Checks;
   traceNodes: TraceNode[];
   readiness: number;
   feasibility: number;
@@ -105,6 +175,7 @@ export function ResearchLab({
       <div className="research-lab-body" key={tab}>
         {tab === "trace" && (
           <>
+            <CoherenceRadar audit={audit} go={jump} />
             <div className="trace-intro">
               <div>
                 <strong>

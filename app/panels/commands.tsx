@@ -37,6 +37,7 @@ export function CommandCenter({
 }) {
   const [query, setQuery] = useState("");
   function navigate(e: React.KeyboardEvent) {
+    if (e.nativeEvent.isComposing) return;
     const list = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>(".command-body button"));
     if (!list.length) return;
     const current = list.indexOf(e.target as HTMLButtonElement);
@@ -47,7 +48,8 @@ export function CommandCenter({
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
       const next = current + (e.key === "ArrowDown" ? 1 : -1);
-      if (next < 0) e.currentTarget.querySelector("input")?.focus();
+      if (current === -1 && e.key === "ArrowUp") list.at(-1)?.focus();
+      else if (next < 0) e.currentTarget.querySelector("input")?.focus();
       else list[next % list.length]?.focus();
     }
   }

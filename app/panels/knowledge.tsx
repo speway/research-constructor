@@ -88,75 +88,87 @@ export function KnowledgeCenter({
           glossary
             .filter((item) => `${item.term} ${item.category} ${item.definition}`.toLowerCase().includes(q))
             .map((item) => (
-              <article key={item.term}>
-                <span>{item.category}</span>
-                <strong>{item.term}</strong>
+              <details key={item.term}>
+                <summary>
+                  <span>{item.category}</span>
+                  <strong>{item.term}</strong>
+                </summary>
                 <p>{item.definition}</p>
                 <small>Пример: {item.example}</small>
-              </article>
+              </details>
             ))}
         {tab === "methods" &&
           methodBank
             .filter((item) => `${item.name} ${item.role} ${item.category}`.toLowerCase().includes(q))
             .map((item) => (
-              <article key={item.id}>
-                <span>{item.category}</span>
-                <strong>{item.name}</strong>
+              <details key={item.id}>
+                <summary>
+                  <span>{item.category}</span>
+                  <strong>{item.name}</strong>
+                </summary>
                 <p>{item.fit}</p>
                 <small>{item.caution}</small>
-              </article>
+              </details>
             ))}
         {tab === "standards" &&
           reportingStandards
             .filter((item) => `${item.title} ${item.fit}`.toLowerCase().includes(q))
             .map((item) => (
-              <article key={item.id}>
-                <span>Отчётность</span>
-                <strong>{item.title}</strong>
+              <details key={item.id}>
+                <summary>
+                  <span>Отчётность</span>
+                  <strong>{item.title}</strong>
+                </summary>
                 <p>{item.fit}</p>
                 <a href={item.url} target="_blank" rel="noreferrer">
                   Официальный источник <ArrowRight size={14} />
                 </a>
-              </article>
+              </details>
             ))}
         {tab === "branch" &&
           branchRequirements
             .filter((item) => `${item.group} ${item.title} ${item.details}`.toLowerCase().includes(q))
             .map((item) => (
-              <article
+              <details
                 key={`${item.group}-${item.title}`}
                 className={item.status === "Сверить" ? "knowledge-warning" : ""}
               >
-                <span>
-                  {item.group}
-                  {item.status === "Сверить" ? " · уточнить" : " · учебный ориентир"}
-                </span>
-                <strong>{item.title}</strong>
+                <summary>
+                  <span>
+                    {item.group}
+                    {item.status === "Сверить" ? " · уточнить" : " · учебный ориентир"}
+                  </span>
+                  <strong>{item.title}</strong>
+                </summary>
                 <p>{item.details}</p>
-              </article>
+              </details>
             ))}
         {tab === "experiment" && (
           <>
             {experimentNorms
               .filter((item) => `${item.title} ${item.text}`.toLowerCase().includes(q))
               .map((item) => (
-                <article key={item.title}>
-                  <span>Норма экспериментирования</span>
-                  <strong>{item.title}</strong>
+                <details key={item.title}>
+                  <summary>
+                    <span>Норма экспериментирования</span>
+                    <strong>{item.title}</strong>
+                  </summary>
                   <p>{item.text}</p>
-                </article>
+                </details>
               ))}
             {experimentThreats
               .filter((item) =>
                 `${item.title} ${item.diagnostic} ${item.control} ${item.validity}`.toLowerCase().includes(q),
               )
               .map((item) => (
-                <article key={item.id}>
-                  <span>{item.validity} валидность</span>
-                  <strong>{item.title}</strong>
+                <details key={item.id}>
+                  <summary>
+                    <span>{item.validity} валидность</span>
+                    <strong>{item.title}</strong>
+                  </summary>
                   <p>{item.diagnostic}</p>
                   <small>Контроль: {item.control}</small>
-                </article>
+                </details>
               ))}
           </>
         )}
