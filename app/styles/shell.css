@@ -101,8 +101,11 @@ kbd {
   flex: none;
 }
 .history-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   border-right: 1px solid var(--line);
-  padding-right: 6px;
+  padding-right: 8px;
 }
 .topbar .mobile-menu,
 .mobile-phase-nav,
@@ -537,7 +540,9 @@ kbd {
     border-radius: 10px 10px 10px 3px;
   }
   .mobile-phase-nav button {
-    font-size: 12px;
+    font-size: 11px;
+    padding-inline: 3px;
+    letter-spacing: -0.01em;
   }
   .workspace,
   .site-footer {
@@ -713,3 +718,34 @@ kbd {
 .app-shell .orientation-strip {flex-wrap:wrap}
 .app-shell :is(h1,h2,h3):not(.sector-footer-grid h3) {font-family:var(--font-reading)}
 .app-shell .sector-footer-grid h3 {font-family:var(--font-index)}
+
+/* Cross-platform readability, line measure & safe-area ergonomics */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+body {
+  overflow-x: clip;
+  overflow-wrap: break-word;
+  line-height: 1.62;
+}
+.app-shell :is(button, a, select, summary, label) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.workspace__main p,
+.workspace__main .hint,
+.title-architect-preview p,
+.power-lab p {
+  max-width: 68ch;
+  line-height: 1.64;
+}
+.mobile-phase-nav {
+  padding-bottom: max(6px, env(safe-area-inset-bottom));
+}
+@media (max-width: 768px) {
+  .app-shell :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+    font-size: max(16px, 1rem);
+  }
+}

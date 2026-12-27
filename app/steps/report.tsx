@@ -3,6 +3,7 @@ import { ArrowRight, Check, CircleHelp, Download } from "lucide-react";
 import { analysisGuide, reportingStandards } from "../research-data";
 import { StepProps } from "../project";
 import { Modal, Field, SectionHead } from "../ui";
+import { DefensePrep } from "../panels/defense-prep";
 
 export function ReportStep({
   project,
@@ -238,6 +239,7 @@ export function ReportStep({
           />
         </Field>
       </div>
+      <DefensePrep project={project} />
       <div className="defense-card">
         <div>
           <span className="eyebrow eyebrow--light">Черновик к обсуждению</span>

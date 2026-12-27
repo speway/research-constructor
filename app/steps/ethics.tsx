@@ -4,6 +4,7 @@ import { LEGACY_STORAGE_KEY, STORAGE_KEY } from "../storage";
 import { filled, StepProps } from "../project";
 import { ethicsItems } from "../workflow";
 import { Field, SectionHead, Tip } from "../ui";
+import { ConsentBuilder } from "../panels/consent-builder";
 
 export function EthicsStep({ project, update, copyConsent }: StepProps & { copyConsent: () => void }) {
   const toggle = (item: string) =>
@@ -212,6 +213,7 @@ export function EthicsStep({ project, update, copyConsent }: StepProps & { copyC
           <p>Остановите доступ, зафиксируйте факт, уведомите ответственных и оцените риск для участников.</p>
         </article>
       </div>
+      <ConsentBuilder project={project} onApply={(text) => update("consent", text)} />
       <div className="consent-builder">
         <div className="subsection-head">
           <div>
