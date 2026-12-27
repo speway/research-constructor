@@ -2,6 +2,7 @@ import { ArrowRight, Check, ChevronRight, Plus, Trash2 } from "lucide-react";
 import { analyzeTopic } from "../research-logic";
 import { Hypothesis, uid, StepProps } from "../project";
 import { Field, SectionHead, Tip } from "../ui";
+import { TitleArchitect } from "../panels/title-architect";
 
 export function LogicStep({ project, update }: StepProps) {
   const setHypothesis = (id: string, patch: Partial<Hypothesis>) =>
@@ -32,6 +33,7 @@ export function LogicStep({ project, update }: StepProps) {
         <ChevronRight />
         <span>Проверка</span>
       </div>
+      <TitleArchitect project={project} update={update} />
       <div className="form-card topic-field">
         <Field label="Тема" hint="Кто/что + какой феномен + в каком контексте" wide>
           <textarea

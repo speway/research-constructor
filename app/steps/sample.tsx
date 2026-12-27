@@ -3,6 +3,7 @@ import { useState } from "react";
 import { buildRecruitmentStressScenario, type RecruitmentEstimate } from "../research-metrics";
 import { StepProps } from "../project";
 import { Field, SectionHead, Tip } from "../ui";
+import { PowerLab } from "../panels/power-lab";
 
 function Funnel({ plan }: { plan: RecruitmentEstimate }) {
   const chart = useStrokeDraw();
@@ -228,6 +229,7 @@ export function SampleStep({ project, update, estimated }: StepProps & { estimat
           </p>
         </div>
       </div>
+      <PowerLab project={project} update={update} />
       <Funnel plan={scenario.base} />
       <div className={`field-stress field-stress--${scenario.level}`}>
         <div>
