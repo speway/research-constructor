@@ -30,9 +30,9 @@ export function OverviewStep({
     <>
       <section className="overview-head">
         <div>
-          <span className="eyebrow">
+          <span className="sector-eyebrow">
             <FolderOpen size={17} />
-            Текущий проект
+            01 / Текущий проект
           </span>
           <h1 title={project.title}>{project.title || "Исследование без названия"}</h1>
           <p>
@@ -64,7 +64,7 @@ export function OverviewStep({
             <strong>{readiness}%</strong>
           </div>
           <div>
-            <b>Готовность плана</b>
+            <button className="trace-link" onClick={()=>go("audit")}>Трасса аудита готовности →</button>
             <small>
               {done} из {audit.length} контрольных точек
             </small>

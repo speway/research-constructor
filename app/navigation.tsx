@@ -9,7 +9,7 @@ import {
   LibraryBig,
   LockKeyhole,
   Menu,
-  Moon,
+  Contrast, Check, Moon,
   Sun,
   Redo2,
   Search,
@@ -22,7 +22,7 @@ import {
   Radar,
   HardDrive,
 } from "lucide-react";
-import { useSyncExternalStore, useRef, useLayoutEffect } from "react";
+import { useState, useSyncExternalStore, useRef, useLayoutEffect, useEffect } from "react";
 import { filled, reviewerQuestions, StepId, ProjectTemplate } from "./project";
 import { workflowPhases, steps, phaseIcons } from "./workflow";
 import { Review } from "./use-review";
@@ -65,34 +65,35 @@ function subscribeTheme(listener: () => void) {
   return () => observer.disconnect();
 }
 
-function ThemeSwitch() {
-  const dark = useSyncExternalStore(
-    subscribeTheme,
-    () => document.documentElement.dataset.theme === "atelier-dark",
-    () => false,
-  );
-  function toggle() {
-    const theme = dark ? "monograph" : "atelier-dark";
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem("research-constructor-theme", theme);
-    } catch {
-      // Storage can be unavailable in a restricted browser.
-    }
+const themes = [
+  ["monograph","Светлая",Sun], ["atelier-dark","Ночная",Moon], ["high-contrast","Высокий контраст",Contrast]
+] as const;
+
+function ThemeSwitch({inline=false}:{inline?:boolean}) {
+  const theme = useSyncExternalStore(subscribeTheme,()=>document.documentElement.dataset.theme,()=>"monograph");
+  const [,name,Icon] = themes.find(([id])=>id===theme) ?? themes[0];
+  const [expanded,setExpanded]=useState(false);
+  const trigger=useRef<HTMLButtonElement>(null);
+  function close(){
+    setExpanded(false);
+    trigger.current?.focus();
   }
-  return (
-    <button
-      className="icon-button theme-switch"
-      role="switch"
-      aria-checked={dark}
-      aria-label="Тёмная тема"
-      title="Сменить тему"
-      onClick={toggle}
-    >
-      <Moon size={18} />
-      <Sun size={18} />
-    </button>
-  );
+  return <div className="sector-theme-wrap" role="group" aria-label="Оформление"
+    onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setExpanded(false)}}
+    onKeyDown={e=>{if(expanded && e.key==="Escape"){e.stopPropagation();close()}}}>
+    {!inline && <button className="sector-dropdown-trigger" ref={trigger} aria-expanded={expanded}
+      aria-label={"Тема оформления, "+name} onClick={()=>setExpanded(!expanded)}>
+      <Icon size={18}/><span>{name}</span>
+    </button>}
+    {(inline||expanded) && <div className={inline?"drawer-themes":"sector-dropdown-panel"}>
+      {themes.map(([id,label,Symbol])=><button key={id} className="sector-dropdown-item" aria-pressed={id===theme}
+        onClick={()=>{
+          document.documentElement.dataset.theme=id;
+          try {localStorage.setItem("research-constructor-theme",id)} catch { /* Restricted storage */ }
+          close();
+        }}><Symbol size={18}/>{label}{id===theme&&<Check size={17}/>}</button>)}
+    </div>}
+  </div>
 }
 
 export function Topbar({
@@ -105,15 +106,6 @@ export function Topbar({
   const { privateSession, lastSavedAt, saveWarning, hydrated, historyState, undo, redo } = session;
   return (
     <header className="topbar">
-      <button
-        className="mobile-menu icon-button"
-        aria-label="Открыть навигацию"
-        aria-expanded={panel === "menu"}
-        aria-controls="project-menu"
-        onClick={() => open("menu")}
-      >
-        <Menu size={22} />
-      </button>
       <button
         className="brand"
         aria-label={
@@ -129,8 +121,8 @@ export function Topbar({
           Ψ
         </span>
         <span>
-          Конструктор
-          <small>{privateSession ? "Приватная сессия" : saveWarning ? "Не сохранено" : "исследования"}</small>
+          Конструктор исследования
+          <small>Научный сектор · ТФ МГУ</small>
         </span>
       </button>
       <button className="quick-search" onClick={() => open("commands")}>
@@ -203,6 +195,15 @@ export function Topbar({
           <span>Скачать DOCX</span>
         </button>
       </div>
+      <button
+        className="mobile-menu icon-button"
+        aria-label="Открыть навигацию"
+        aria-expanded={panel === "menu"}
+        aria-controls="project-menu"
+        onClick={() => open("menu")}
+      >
+        <Menu size={22} />
+      </button>
     </header>
   );
 }
@@ -213,13 +214,23 @@ export function Sidebar({
   panel,
   session,
   review,
+  downloadDocx,
   importFile,
   saveJson,
-}: ShellProps & { review: Review; importFile: () => void; saveJson: (safe: boolean) => void }) {
+}: ShellProps & { review: Review; downloadDocx:()=>void; importFile: () => void; saveJson: (safe: boolean) => void }) {
   const menu = panel === "menu";
   const { privateSession, undo, redo, historyState } = session;
   const tools = useRef<HTMLDetailsElement>(null);
   const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) open(null);
+    };
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [menu, open]);
   useLayoutEffect(() => {
     const node = nav.current?.querySelector<HTMLElement>('[aria-current="step"]');
     if (node && nav.current && !menu) {
@@ -251,6 +262,7 @@ export function Sidebar({
           </span>
         )}
       </div>
+      {menu && <ThemeSwitch inline />}
       <nav ref={nav} aria-label="Разделы конструктора">
         {workflowPhases.map((phase) => (
           <div className="nav-phase" key={phase.title}>
@@ -306,6 +318,10 @@ export function Sidebar({
             </button>
           </div>
         )}
+        {menu && <>
+          <button onClick={()=>run(()=>open("knowledge"))}><LibraryBig size={18}/>Справочник</button>
+          <button onClick={()=>run(downloadDocx)}><Download size={18}/>Скачать DOCX</button>
+        </>}
         <button className="menu-command" onClick={() => run(() => open("commands"))}>
           <Search size={18} />
           Быстрый переход
@@ -360,8 +376,8 @@ export function Sidebar({
   return (
     <aside id="project-menu" className="sidebar">
       {menu ? (
-        <Modal className="drawer" label="Разделы проекта" close={() => open(null)}>
-          {content}
+        <Modal className="sector-drawer-overlay" label="Разделы проекта" close={() => open(null)}>
+          <div className="sector-drawer">{content}</div>
         </Modal>
       ) : (
         content
@@ -387,26 +403,7 @@ export function Footer({ active, go }: Pick<ShellProps, "active" | "go">) {
           );
         })}
       </nav>
-      <footer className="site-footer">
-        <div className="footer-identity">
-          <span className="footer-psi">Ψ</span>
-          <b>Конструктор исследования</b>
-        </div>
-        <div className="footer-links">
-          <a href="https://psy-msutf.vercel.app/ru" target="_blank" rel="noreferrer">
-            Научный сектор
-          </a>
-          <a href="https://t.me/psy_msutf" target="_blank" rel="noreferrer">
-            @psy_msutf
-          </a>
-          <a href="https://t.me/speway" target="_blank" rel="noreferrer">
-            spw · @speway
-          </a>
-        </div>
-        <strong className="footer-warning">
-          Не используйте формулировки и решения без проверки и одобрения научного руководителя.
-        </strong>
-      </footer>
+
     </>
   );
 }

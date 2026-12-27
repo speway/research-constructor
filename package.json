@@ -21,10 +21,13 @@
     "animejs": "^5.1.0",
     "docx": "^9.7.1",
     "drizzle-orm": "0.45.2",
+    "gifenc": "^1.0.3",
     "konva": "^10.14.0",
+    "lottie-web": "^5.13.0",
     "lucide-react": "^1.31.0",
     "motion": "^15.0.3",
     "next": "16.2.6",
+    "ola": "^1.2.2",
     "react": "19.2.6",
     "react-dom": "19.2.6"
   },

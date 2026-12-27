@@ -71,6 +71,7 @@
   min-width: 230px;
   width: min(22vw, 340px);
   font-weight: 450;
+  white-space: nowrap;
 }
 .quick-search:hover {
   background: var(--paper-deep);
@@ -83,6 +84,7 @@ kbd {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 6px;
+  white-space: nowrap;
 }
 .topbar__project {
   flex: none;
@@ -638,3 +640,76 @@ kbd {
     display: none;
   }
 }
+
+/* Sector masthead and workspace */
+:root[data-theme] {
+  --paper:var(--sector-bg);
+  --paper-deep:var(--sector-secondary);
+  --surface:var(--sector-card);
+  --ink:var(--sector-fg);
+  --muted:var(--sector-muted);
+  --accent:var(--sector-primary);
+  --on-accent:var(--sector-primary-fg);
+  --line:var(--sector-border);
+  --control:var(--sector-input);
+  --bar:72px;
+}
+.app-shell :is(button,summary,select,input:not([type=checkbox],[type=radio])) { min-height:44px }
+.app-shell .topbar {height:72px; padding-inline:clamp(8px,1.3vw,24px);gap:clamp(5px,1vw,16px)}
+.topbar .brand {flex:0 1 auto; white-space:normal; text-align:left; font: 600 clamp(15px,1.35vw,21px)/1.15 var(--font-reading)}
+.topbar .brand small {display:block; margin-top:4px; font: 500 12px/1.2 var(--font-interface)}
+.topbar .brand__mark {border-radius:50%; width:40px; height:40px; flex:none}
+.topbar__actions {margin-left:auto}
+.topbar .topbar__project {flex:0 1 auto; max-width:210px}
+.app-shell .mobile-menu {flex:none;width:44px}
+.app-shell .sector-footer {grid-column:1/-1; overflow-wrap:anywhere}
+.sector-footer-grid>div {display:flex;flex-direction:column;align-items:flex-start}
+.sector-footer-bottom a {flex:none}
+.workspace__main, .workspace>* {min-width:0}
+.app-shell .trace-link {color:var(--accent);font-weight:600;text-align:left}
+.app-shell dialog.sector-drawer-overlay {
+  inset:0; margin:0; padding:0; width:100%; height:100dvh; overflow:hidden;
+}
+.sector-drawer-overlay .panel-inner {margin-left:auto;width:min(100%,400px);height:100%}
+.sector-drawer-overlay .sector-drawer {position:relative;top:0;width:100%;height:100%;padding:0}
+.sector-drawer .sidebar-content {flex:auto}
+.drawer-themes {padding:10px 16px}
+.app-shell dialog:not(.sector-drawer-overlay),dialog:not(.sector-drawer-overlay)>.panel-inner {background:var(--surface)}
+.app-shell .form-card:not(:focus-within) {border-color:var(--line)}
+.app-shell .model-actions button {white-space:normal;height:auto;max-width:100%;padding-block:8px}
+.model-actions [aria-pressed=true] {background:var(--accent);color:var(--on-accent)}
+.model-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin-block:14px}
+.model-fields :is(input,select) {width:100%;border:1px solid var(--control);border-radius:6px;background:var(--surface);padding:8px}
+.trace-score {display:flex;flex-wrap:wrap;gap:12px;align-items:center;color:var(--accent);font-weight:600}
+.trace-score strong {font: 32px var(--font-reading)}
+.sector-trace-node p {color:var(--muted);font-size:14px;margin-top:4px}
+@media(max-width:1450px){
+  .topbar .sector-dropdown-trigger span {display:none}
+  .topbar .quick-search {width:230px}
+}
+@media(max-width:1050px){
+  .topbar__actions .button span {display:none}
+}
+@media(max-width:760px){
+  .topbar .topbar__project {position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+}
+@media(max-width:560px){
+  .topbar__actions>.button,.topbar__actions>.icon-button {display:none}
+  .topbar .brand {font-size:14px;gap:6px}
+  .topbar .brand__mark {width:32px;height:32px;font-size:24px}
+  .app-shell .sector-trace-node {grid-template-columns:28px minmax(0,1fr);padding:12px}
+  .sector-trace-node button {grid-column:2;justify-self:start}
+}
+
+.trace-score svg path {stroke:var(--sector-accent)}
+
+:root[data-theme="high-contrast"] { --amber:var(--sector-gold); --coral:var(--sector-accent) }
+.app-shell .model-canvas canvas {width:100%!important}
+.app-shell .model-canvas .konvajs-content {width:100%!important}
+.app-shell .sector-drawer .sidebar-content {min-height:0}
+.app-shell .sector-drawer .sidebar-content>* {flex-shrink:0}
+.app-shell .sector-drawer .sidebar-content nav {overflow:visible}
+.app-shell .sector-drawer .sidebar-content .sidebar__head {background:var(--surface)}
+.app-shell .orientation-strip {flex-wrap:wrap}
+.app-shell :is(h1,h2,h3):not(.sector-footer-grid h3) {font-family:var(--font-reading)}
+.app-shell .sector-footer-grid h3 {font-family:var(--font-index)}

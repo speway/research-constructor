@@ -108,6 +108,8 @@ export function Modal({
   return (
     <dialog
       ref={ref}
+      role="dialog"
+      aria-modal="true"
       aria-label={label}
       className={className}
       onKeyDown={(event) => {

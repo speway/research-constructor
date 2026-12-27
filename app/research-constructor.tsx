@@ -1,6 +1,6 @@
 "use client";
-import { AnimatePresence, MotionConfig, motion } from "motion/react";
-import { ArrowLeft, ArrowRight, ChevronRight, Download, Radar } from "lucide-react";
+import { MotionConfig, motion } from "motion/react";
+import { ArrowLeft, ArrowRight, Download, Radar } from "lucide-react";
 import { useEffect, useRef, useState, useEffectEvent } from "react";
 import { methodBank } from "./research-data";
 import { StepId, KnowledgeTab, ProjectTemplate, freshProject } from "./project";
@@ -25,6 +25,7 @@ import { ResearchLab } from "./panels/radar";
 import { KnowledgeCenter } from "./panels/knowledge";
 import { OverviewStep } from "./steps/overview";
 import { Panel, Topbar, Sidebar, Footer } from "./navigation";
+import { SectorFooter } from "./sector-footer";
 import { Inspector } from "./inspector";
 
 export default function ResearchConstructor() {
@@ -133,11 +134,9 @@ export default function ResearchConstructor() {
   return (
     <MotionConfig reducedMotion="user">
     <div className="app-shell" onBlurCapture={session.finishEdit}>
-      <a className="skip" href="#workspace">
-        К рабочей области
-      </a>
+      <a href="#main-content" className="sector-skip-link">Перейти к содержимому</a>
       <Topbar {...shell} downloadDocx={downloadDocx} />
-      <Sidebar {...shell} review={review} importFile={() => importRef.current?.click()} saveJson={saveJson} />
+      <Sidebar {...shell} downloadDocx={downloadDocx} review={review} importFile={() => importRef.current?.click()} saveJson={saveJson} />
       <input
         type="file"
         hidden
@@ -146,19 +145,17 @@ export default function ResearchConstructor() {
         onChange={session.importJson}
       />
       <main
-        id="workspace"
+        id="main-content"
         tabIndex={-1}
         aria-label={steps[currentIndex].label}
         className={active === "overview" ? "workspace workspace--overview" : "workspace"}
       >
-        <AnimatePresence initial={false} mode="wait">
         <motion.div
           key={active}
           className="workspace__main"
-          initial={{ opacity: 0.55, y: 4 }}
+          initial={{ opacity: 0.94, y: 4 }}
           animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.18, ease: "easeOut" }}
+          transition={{ duration: 0.16, ease: "easeOut" }}
         >
           {session.identifierRisk && (
             <p className="restricted-warning" role="alert">
@@ -177,11 +174,7 @@ export default function ResearchConstructor() {
             />
           ) : (
             <div className="orientation-strip">
-              <span>
-                {phase.title}
-                <ChevronRight size={15} />
-                Шаг {currentIndex + 1} из {steps.length}
-              </span>
+              <span className="sector-eyebrow">{String(currentIndex+1).padStart(2,"0")} / {phase.title}</span>
               <button onClick={openLab}>
                 <Radar size={17} />
                 Радар проекта
@@ -268,8 +261,8 @@ export default function ResearchConstructor() {
             )}
           </div>
         </motion.div>
-        </AnimatePresence>
         {active !== "overview" && <Inspector review={review} go={go} privateSession={privateSession} />}
+        <SectorFooter go={go} open={open} />
       </main>
       <Footer active={active} go={go} />
       {panel === "commands" && (

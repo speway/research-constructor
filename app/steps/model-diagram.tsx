@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useEffect, useRef, useState } from "react";
 import type { VariableItem } from "../project";
 
 const labels = {
@@ -20,7 +20,24 @@ function edge(from: Point, to: Point) {
   return [from.x + dx / scale, from.y + dy / scale];
 }
 
-export function ModelDiagram({ variables, experimental }: { variables: VariableItem[]; experimental: boolean }) {
+const modes = {direct:"Прямой эффект",mediator:"Медиация",moderator:"Модерация",covariate:"Контроль"};
+type Mode=keyof typeof modes;
+
+export function ModelDiagram({ variables: source, experimental }: { variables: VariableItem[]; experimental: boolean }) {
+  const [choice,setMode]=useState<Mode>();
+  const mode=choice??(source.find(v=>v.role!=="predictor"&&v.role!=="outcome")?.role as Mode|undefined)??"direct";
+  const [selected,select]=useState("");
+  const [names,rename]=useState<Record<string,string>>({});
+  const [message,announce]=useState("");
+  const gif=useRef<(()=>Promise<void>)|null>(null);
+  const variables=useMemo(()=>{
+    const items=source.filter(v=>v.role==="predictor"||v.role==="outcome"||v.role===mode);
+    if(source.length&&mode!=="direct"&&!items.some(v=>v.role===mode)){
+      items.push({ ...source[0],id:"preview-"+mode,role:mode,name:"Пример · "+labels[mode].split(" · ")[1] });
+    }
+    return items.map(v=>({...v,name:names[v.id]?.trim()||v.name}));
+  },[source,mode,names]);
+  const current=variables.find(v=>v.id===selected)??variables[0];
   const host = useRef<HTMLDivElement>(null);
   const positions = useRef(new Map<string, Point>());
   const download = useRef<(() => void) | null>(null);
@@ -49,8 +66,10 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
       const layer = new Konva.Layer();
       stage.add(layer);
 
+      const paths:{points:()=>number[];part:number}[]=[];
       function redraw() {
-        const avail = Math.max(260, Math.floor(element.clientWidth || 680));
+        paths.length=0;
+        const avail = Math.max(1,element.getBoundingClientRect().width);
         currentScale = avail < 680 ? avail / 680 : 1;
         logicalWidth = Math.max(680, avail);
         stage.width(avail);
@@ -89,7 +108,7 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
             card.add(
               new Konva.Rect({
                 x: -halfWidth, y: -halfHeight, width: 184, height: 80,
-                fill: color("surface"), stroke: color("line"), strokeWidth: 1, cornerRadius: 12,
+                fill: color("surface"), stroke: color(item.id===current?.id?"accent":"control"), strokeWidth: item.id===current?.id?2:1, cornerRadius: 12,
               }),
               new Konva.Text({
                 x: -80, y: -28, width: 160, text: labels[item.role],
@@ -101,6 +120,7 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
                 fontFamily, fontSize: 14, lineHeight: 1.3, fill: color("ink"),
               }),
             );
+            card.on("click tap",()=>select(item.id));
             card.on("dragmove", () => {
               positions.current.set(item.id, { x: card.x() / width, y: card.y() / height });
               routes.forEach((route) => route());
@@ -121,6 +141,7 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
             pointerAtBeginning: !experimental && !auxiliary, dash: auxiliary ? [5, 4] : [],
           });
           links.add(arrow);
+          if(!auxiliary) paths.push({points:()=>arrow.points(), part:source.role==="mediator"?1:0});
           routes.push(() => {
             const a = cards.get(source)!.position();
             const b = cards.get(target)!.position();
@@ -135,7 +156,7 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
         }
         for (const input of inputs) {
           for (const output of outputs) {
-            connect(input, output);
+            if(mode!=="mediator") connect(input, output);
             moderators.forEach((item) => connect(item, input, output));
           }
           byRole("mediator").forEach((item) => connect(input, item));
@@ -147,23 +168,71 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
         layer.draw();
       }
 
-      const resize = new ResizeObserver(() => {
-        redraw();
-      });
-      const theme = new MutationObserver(redraw);
+      let raf = 0;
+      let lastWidth = 0;
+      const scheduleRedraw = (force = false) => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => {
+          if (disposed) return;
+          const nextW = Math.round(element.getBoundingClientRect().width);
+          if (!force && nextW === lastWidth) return;
+          lastWidth = nextW;
+          redraw();
+        });
+      };
+      const resize = new ResizeObserver(() => scheduleRedraw(false));
+      const theme = new MutationObserver(() => scheduleRedraw(true));
       destroy = () => {
+        cancelAnimationFrame(raf);
         resize.disconnect();
         theme.disconnect();
         stage.destroy();
       };
       resize.observe(element);
       theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      lastWidth = Math.round(element.getBoundingClientRect().width);
       redraw();
       download.current = () => {
         const link = document.createElement("a");
         link.download = "model.png";
         link.href = stage.toDataURL({ pixelRatio: Math.max(2, Math.ceil(2 / currentScale)) });
         link.click();
+      };
+      gif.current=async()=>{
+        const routes=paths.map(p=>({points:p.points(),part:p.part}));
+        if(!routes.length)throw Error("missing path");
+        const ratio=Math.min(1.5,1440/logicalWidth,1600/height);
+        const base=stage.toCanvas({pixelRatio:ratio/currentScale});
+        const canvas=document.createElement("canvas");
+        const w=canvas.width=base.width,h=canvas.height=base.height;
+        const ctx=canvas.getContext("2d",{willReadFrequently:true})!;
+        const ink=getComputedStyle(element).getPropertyValue("--sector-accent").trim();
+        const {GIFEncoder,quantize,applyPalette}=await import("gifenc");
+        const encoder=GIFEncoder();
+        let palette:number[][]|undefined;
+        for(let i=0;i<24;i++){
+          if(disposed){announce("Экспорт прерван изменением схемы");return;}
+          ctx.drawImage(base,0,0);
+          ctx.fillStyle=ink;
+          for(const {points:[x,y,u,v],part} of routes){
+            const t=mode==="mediator"?i/12-part:i/24;
+            if(t<0||t>=1)continue;
+            ctx.beginPath();
+            ctx.arc((x+(u-x)*t)*ratio,(y+(v-y)*t)*ratio,6*ratio,0,2*Math.PI);
+            ctx.fill();
+          }
+          const pixels=ctx.getImageData(0,0,w,h).data;
+          palette??=quantize(pixels,128);
+          encoder.writeFrame(applyPalette(pixels,palette),w,h,{palette,delay:70,repeat:0});
+          await new Promise(resolve=>setTimeout(resolve,0));
+        }
+        encoder.finish();
+        const link=document.createElement("a");
+        link.href=URL.createObjectURL(new Blob([new Uint8Array(encoder.bytes())],{type:"image/gif"}));
+        link.download="research-model.gif";
+        link.click();
+        setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+        announce("Анимация готова · 24 кадра");
       };
       setStatus("ready");
     }
@@ -173,10 +242,11 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
     });
     return () => {
       disposed = true;
+      gif.current=null;
       download.current = null;
       destroy?.();
     };
-  }, [variables, experimental, reset]);
+  }, [variables, experimental, reset, mode, current?.id]);
 
   return (
     <section className="form-card model-diagram">
@@ -187,6 +257,19 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
       </p>
       {!variables.length ? <p>Добавьте переменные для построения схемы.</p> : (
         <>
+          <div role="group" aria-label="Путь модели" className="model-actions">
+            {(Object.keys(modes) as Mode[]).map(id=><button key={id} className="button button--ghost"
+              aria-pressed={id===mode} onClick={()=>{setMode(id);announce("")}}>{modes[id]}</button>)}
+          </div>
+          <div className="model-fields">
+            <label>Узел схемы<select value={current.id} onChange={e=>select(e.target.value)}>
+              {variables.map((v,i)=><option key={v.id} value={v.id}>{labels[v.role]} · {v.name||"V"+(i+1)}</option>)}
+            </select></label>
+            <label>Подпись на схеме<input maxLength={60} value={names[current.id]??""}
+              placeholder={source.find(v=>v.id===current.id)?.name||"По умолчанию"}
+              onChange={e=>rename({...names,[current.id]:e.target.value})}/></label>
+          </div>
+          <p>Подписи и примеры действуют только на этой схеме до выхода из раздела.</p>
           <div className="model-canvas" ref={host} role="img" aria-label={variables.map((v) => labels[v.role] + " " + v.name).join(", ")} />
           {status === "error" && <p role="alert">Не удалось загрузить схему. Попробуйте сбросить раскладку.</p>}
           <div className="model-actions">
@@ -197,6 +280,13 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
             <button className="button button--ink" disabled={status !== "ready"} onClick={() => download.current?.()}>
               Скачать схему (PNG)
             </button>
+            <button className="button button--ghost" disabled={status!=="ready"||message==="Подготовка GIF…"}
+              onClick={async()=>{
+                if(!gif.current)return;
+                announce("Подготовка GIF…");
+                try {await gif.current()} catch {announce("Не удалось создать GIF. Проверьте наличие независимой и зависимой переменных.")}
+              }}>Скачать анимацию схемы (GIF)</button>
+            <span role="status" aria-live="polite">{message}</span>
           </div>
         </>
       )}

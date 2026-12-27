@@ -23,8 +23,8 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html: `try {
-          if (localStorage.getItem("research-constructor-theme") === "atelier-dark")
-            document.documentElement.dataset.theme = "atelier-dark";
+          const theme = localStorage.getItem("research-constructor-theme");
+          if (["monograph","atelier-dark","high-contrast"].includes(theme)) document.documentElement.dataset.theme = theme;
         } catch {}`,
           }}
         />

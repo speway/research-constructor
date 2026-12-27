@@ -1,3 +1,4 @@
+import { AuditTrace } from "../panels/audit-trace";
 import { CoherenceRadar } from "../panels/radar";
 import { ArrowRight, Check, FileText, Gauge, ShieldCheck, WandSparkles } from "lucide-react";
 import { useState } from "react";
@@ -40,6 +41,7 @@ export function AuditStep({
         title="Аудит связности"
         text="Проверьте соответствие вопроса, теории, показателей, дизайна, анализа и границ вывода. Аудит оценивает структуру, а не научную истинность."
       />
+      <AuditTrace {...{audit,signals,readiness,go}} />
       <CoherenceRadar audit={audit} go={go} />
       <div className="audit-hero">
         <div className="audit-ring" style={{ "--score": `${readiness * 3.6}deg` } as React.CSSProperties}>
