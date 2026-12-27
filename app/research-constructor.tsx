@@ -1,4 +1,5 @@
 "use client";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, ChevronRight, Download, Radar } from "lucide-react";
 import { useEffect, useRef, useState, useEffectEvent } from "react";
 import { methodBank } from "./research-data";
@@ -130,6 +131,7 @@ export default function ResearchConstructor() {
   const shell = { session, active, go, panel, open };
   const phase = workflowPhases.find((p) => p.ids.includes(active))!;
   return (
+    <MotionConfig reducedMotion="user">
     <div className="app-shell" onBlurCapture={session.finishEdit}>
       <a className="skip" href="#workspace">
         К рабочей области
@@ -149,7 +151,15 @@ export default function ResearchConstructor() {
         aria-label={steps[currentIndex].label}
         className={active === "overview" ? "workspace workspace--overview" : "workspace"}
       >
-        <div key={active} className="workspace__main">
+        <AnimatePresence initial={false} mode="popLayout">
+        <motion.div
+          key={active}
+          className="workspace__main"
+          initial={{ opacity: 0.55, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18, ease: "easeOut" }}
+        >
           {session.identifierRisk && (
             <p className="restricted-warning" role="alert">
               Удалите контакты участников. Сохранение и экспорт приостановлены.
@@ -257,7 +267,8 @@ export default function ResearchConstructor() {
               </button>
             )}
           </div>
-        </div>
+        </motion.div>
+        </AnimatePresence>
         {active !== "overview" && <Inspector review={review} go={go} privateSession={privateSession} />}
       </main>
       <Footer active={active} go={go} />
@@ -336,5 +347,6 @@ export default function ResearchConstructor() {
         {!panel && toast}
       </div>
     </div>
+    </MotionConfig>
   );
 }

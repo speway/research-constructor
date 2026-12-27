@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import { Info, Search, X } from "lucide-react";
 import { ReactNode, useRef, useLayoutEffect } from "react";
 
@@ -131,7 +132,14 @@ export function Modal({
         if (e.target === e.currentTarget) close();
       }}
     >
-      <div className="panel-inner">{children}</div>
+      <motion.div
+        className="panel-inner"
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.22, ease: "easeOut" }}
+      >
+        {children}
+      </motion.div>
     </dialog>
   );
 }

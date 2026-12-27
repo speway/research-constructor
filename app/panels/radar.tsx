@@ -1,3 +1,4 @@
+import { useStrokeDraw } from "../use-stroke-draw";
 import { ArrowRight, Check, Gauge, ListChecks, X } from "lucide-react";
 import { useState } from "react";
 import { buildRecruitmentStressScenario, evidenceHealth } from "../research-metrics";
@@ -15,6 +16,7 @@ const axes: [string, StepId[]][] = [
 ];
 
 export function CoherenceRadar({ audit, go }: { audit: Checks; go: (step: StepId) => void }) {
+  const chart = useStrokeDraw();
   const scores = axes.map(([label, steps]) => {
     const checks = audit.filter((item) => steps.includes(item.step));
     const missing = checks.filter((item) => !item.ok);
@@ -29,7 +31,7 @@ export function CoherenceRadar({ audit, go }: { audit: Checks; go: (step: StepId
     scores.map(({ score }, i) => point(i, 84 * (scale ?? score)).join(",")).join(" ");
   return (
     <section className="coherence">
-      <svg
+      <svg ref={chart}
         viewBox="0 0 360 258"
         role="img"
         aria-label={scores.map((a) => a.label + " " + Math.round(a.score * 100) + "%").join(", ")}
@@ -37,7 +39,7 @@ export function CoherenceRadar({ audit, go }: { audit: Checks; go: (step: StepId
         {[0.25, 0.5, 0.75, 1].map((scale) => (
           <polygon key={scale} points={polygon(scale)} fill="none" stroke="var(--control)" strokeWidth=".8" />
         ))}
-        <polygon points={polygon()} fill="var(--accent)" fillOpacity=".2" stroke="var(--accent)" />
+        <polygon data-draw="100" pathLength="100" points={polygon()} fill="var(--accent)" fillOpacity=".2" stroke="var(--accent)" />
         {scores.map(({ label, score }, i) => {
           const [x, y] = point(i, 84);
           const [cx, cy] = point(i, 84 * score);

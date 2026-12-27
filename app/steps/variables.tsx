@@ -1,3 +1,4 @@
+import { ModelDiagram } from "./model-diagram";
 import { ArrowRight, Plus, Trash2 } from "lucide-react";
 import { VariableItem, uid, StepProps } from "../project";
 import { Field, SectionHead, Tip } from "../ui";
@@ -29,6 +30,7 @@ export function VariablesStep({ project, update }: StepProps) {
         <span>Y · психологический исход</span>
         <small>W меняет связь · C учитывается как ковариата</small>
       </div>
+      <ModelDiagram variables={project.variables} experimental={project.design === "experimental"} />
       <div className="variable-list">
         {project.variables.map((variable, index) => (
           <article className="variable-card" key={variable.id}>

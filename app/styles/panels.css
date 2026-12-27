@@ -9,7 +9,6 @@ dialog {
   border: none;
   overscroll-behavior: contain;
   box-shadow: 0 20px 75px #0c2b2426;
-  animation: enter 0.16s ease-out;
 }
 dialog::backdrop {
   background: rgb(16 36 30 / 46%);

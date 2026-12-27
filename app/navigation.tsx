@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import {
   CheckCircle2,
   ChevronRight,
@@ -271,6 +272,14 @@ export function Sidebar({
                   aria-current={id === active ? "step" : undefined}
                   onClick={() => run(() => go(id))}
                 >
+                  {active === id && (
+                    <motion.i
+                      aria-hidden="true"
+                      className="step-pill"
+                      layoutId={menu ? "drawer-step" : "sidebar-step"}
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
                   <step.icon size={18} />
                   <span>{step.label}</span>
                   {complete ? (

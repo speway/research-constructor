@@ -1,9 +1,11 @@
+import { useStrokeDraw } from "../use-stroke-draw";
 import { useState } from "react";
 import { buildRecruitmentStressScenario, type RecruitmentEstimate } from "../research-metrics";
 import { StepProps } from "../project";
 import { Field, SectionHead, Tip } from "../ui";
 
 function Funnel({ plan }: { plan: RecruitmentEstimate }) {
+  const chart = useStrokeDraw();
   const [start, setStart] = useState<number | null>(null);
   const invited = start ?? plan.invited;
   const retained = invited * (1 - plan.attritionRate / 100);
@@ -37,13 +39,17 @@ function Funnel({ plan }: { plan: RecruitmentEstimate }) {
         </button>
       </div>
       <figure aria-live="polite">
-        <svg viewBox="0 0 320 150" aria-hidden="true">
+        <svg ref={chart} viewBox="0 0 320 150" aria-hidden="true">
           {stages.map(([label, n], i) => {
             const half = (50 * n) / (invited || 1);
             const bottom = (50 * (stages[i + 1]?.[1] ?? n)) / (invited || 1);
             return (
               <g key={label} transform={`translate(52 ${i * 50})`}>
                 <polygon
+                  data-draw="100"
+                  pathLength="100"
+                  stroke="var(--ink)"
+                  strokeOpacity=".6"
                   fill={["var(--amber)", "var(--coral)", "var(--accent)"][i]}
                   points={`${-half},0 ${half},0 ${bottom},46 ${-bottom},46`}
                 />

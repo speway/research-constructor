@@ -1,3 +1,4 @@
+import { useStrokeDraw } from "../use-stroke-draw";
 import { ArrowRight, ChevronRight, Radar, FolderOpen, SlidersHorizontal, Compass } from "lucide-react";
 import { researchPathways } from "../research-data";
 import { TopicProfile } from "../research-logic";
@@ -22,6 +23,7 @@ export function OverviewStep({
   applyTemplate: (t: ProjectTemplate) => void;
   privateSession: boolean;
 }) {
+  const chart = useStrokeDraw();
   const { done, audit, readiness, phaseHealth, nextActions } = review;
   const [next, ...later] = nextActions;
   return (
@@ -46,13 +48,14 @@ export function OverviewStep({
             aria-valuemax={100}
             aria-valuenow={readiness}
           >
-            <svg viewBox="0 0 80 80" fill="none" aria-hidden="true">
+            <svg ref={chart} viewBox="0 0 80 80" fill="none" aria-hidden="true">
               <circle cx="40" cy="40" r="36" stroke="var(--line)" />
               <circle
                 cx="40"
                 cy="40"
                 r="36"
                 stroke="var(--accent)"
+                data-draw={readiness}
                 pathLength="100"
                 strokeDasharray={`${readiness} 100`}
                 transform="rotate(-90 40 40)"
