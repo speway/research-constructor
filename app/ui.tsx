@@ -134,9 +134,9 @@ export function Modal({
     >
       <motion.div
         className="panel-inner"
-        initial={{ opacity: 0, y: 6 }}
+        initial={{ opacity: 0.96, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.22, ease: "easeOut" }}
+        transition={{ duration: 0.16, ease: "easeOut" }}
       >
         {children}
       </motion.div>

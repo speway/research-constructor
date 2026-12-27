@@ -43,15 +43,23 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
       const middle = [...moderators, ...byRole("mediator"), ...byRole("covariate")];
       const rows = Math.max(inputs.length, outputs.length, middle.length + 1, 2);
       const height = rows * 106;
-      const stage = new Konva.Stage({ container: element, width: 720, height });
+      let currentScale = 1;
+      let logicalWidth = 680;
+      const stage = new Konva.Stage({ container: element, width: 680, height });
       const layer = new Konva.Layer();
       stage.add(layer);
 
       function redraw() {
+        const avail = Math.max(260, Math.floor(element.clientWidth || 680));
+        currentScale = avail < 680 ? avail / 680 : 1;
+        logicalWidth = Math.max(680, avail);
+        stage.width(avail);
+        stage.height(Math.round(height * currentScale));
+        stage.scale({ x: currentScale, y: currentScale });
         layer.destroyChildren();
         const styles = getComputedStyle(element);
         const color = (name: string) => styles.getPropertyValue("--" + name).trim();
-        const width = stage.width();
+        const width = logicalWidth;
         layer.add(new Konva.Rect({ width, height, fill: color("paper"), listening: false }));
         const links = new Konva.Group({ listening: false });
         layer.add(links);
@@ -60,6 +68,10 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
         const clamp = ({ x, y }: Point) => ({
           x: Math.max(100, Math.min(width - 100, x)),
           y: Math.max(48, Math.min(height - 48, y)),
+        });
+        const clampAbsolute = ({ x, y }: Point) => ({
+          x: Math.max(100 * currentScale, Math.min((width - 100) * currentScale, x)),
+          y: Math.max(48 * currentScale, Math.min((height - 48) * currentScale, y)),
         });
         const lane = (moderators.length + 0.5) * 106;
         function column(items: VariableItem[], x: number, center = false) {
@@ -71,7 +83,7 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
             const card = new Konva.Group({
               ...clamp(saved ? { x: saved.x * width, y: saved.y * height } : { x, y }),
               draggable: true,
-              dragBoundFunc: clamp,
+              dragBoundFunc: clampAbsolute,
             });
             const fontFamily = styles.fontFamily;
             card.add(
@@ -136,7 +148,6 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
       }
 
       const resize = new ResizeObserver(() => {
-        stage.width(Math.max(680, element.clientWidth));
         redraw();
       });
       const theme = new MutationObserver(redraw);
@@ -151,7 +162,7 @@ export function ModelDiagram({ variables, experimental }: { variables: VariableI
       download.current = () => {
         const link = document.createElement("a");
         link.download = "model.png";
-        link.href = stage.toDataURL({ pixelRatio: 2 });
+        link.href = stage.toDataURL({ pixelRatio: Math.max(2, Math.ceil(2 / currentScale)) });
         link.click();
       };
       setStatus("ready");

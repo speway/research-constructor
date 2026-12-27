@@ -151,7 +151,7 @@ export default function ResearchConstructor() {
         aria-label={steps[currentIndex].label}
         className={active === "overview" ? "workspace workspace--overview" : "workspace"}
       >
-        <AnimatePresence initial={false} mode="popLayout">
+        <AnimatePresence initial={false} mode="wait">
         <motion.div
           key={active}
           className="workspace__main"

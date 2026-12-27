@@ -42,6 +42,7 @@
   font-weight: 670;
   line-height: 1.15;
   flex: 0 0 calc(var(--rail) - 20px);
+  white-space: nowrap;
 }
 .brand small {
   font-size: 14px;
@@ -555,6 +556,16 @@ kbd {
     column-gap: 13px;
   }
 }
+@media (max-width: 480px) {
+  .brand {
+    flex: 0 1 auto;
+    font-size: 15px;
+    gap: 8px;
+  }
+  .brand small {
+    font-size: 12px;
+  }
+}
 @media (max-width: 360px) {
   .workspace,
   .site-footer {
@@ -562,6 +573,7 @@ kbd {
   }
   .brand {
     gap: 5px;
+    font-size: 14px;
   }
   .orientation-strip,
   .orientation-strip button {

@@ -857,7 +857,8 @@
   gap: 14px;
 }
 .model-canvas {
-  overflow-x: auto;
+  width: 100%;
+  overflow: hidden;
   border-radius: 12px;
 }
 .model-canvas canvas {
