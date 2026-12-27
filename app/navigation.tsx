@@ -118,11 +118,16 @@ export function Topbar({
         onClick={() => go("overview")}
       >
         <span className="brand__mark" aria-hidden="true">
-          Ψ
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M5.5 17.5 L12 6.5 L18.5 17.5 M8 17.5 H16" stroke="#f2b361" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"/>
+            <circle cx="12" cy="6" r="2.7" fill="#f2b361"/>
+            <circle cx="5.2" cy="17.8" r="2.4" fill="currentColor"/>
+            <circle cx="18.8" cy="17.8" r="2.4" fill="currentColor"/>
+          </svg>
         </span>
         <span>
           Конструктор исследования
-          <small>Научный сектор · ТФ МГУ</small>
+          <small>Проектирование и методология</small>
         </span>
       </button>
       <button className="quick-search" onClick={() => open("commands")}>

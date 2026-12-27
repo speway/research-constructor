@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Рабочая среда для психологического исследования: тема, теория, дизайн, эксперимент, методы, анализ, этика и безопасное проектирование данных.",
   other: { "codex-preview": "development" },
-  icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
+  icons: { icon: "/favicon.svg?v=5", shortcut: "/favicon.svg?v=5" },
 };
 
 export default function RootLayout({
