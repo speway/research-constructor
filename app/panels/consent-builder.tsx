@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, Copy, Download, FileCheck2 } from "lucide-react";
+import { useCurrentYear } from "../current-year";
 import type { Project } from "../project";
 
 export function ConsentBuilder({
@@ -17,6 +18,7 @@ export function ConsentBuilder({
   const [hasRecording, setHasRecording] = useState(false);
   const [contact, setContact] = useState("Руководитель / кафедра психологии · research@example.edu");
   const [status, setStatus] = useState("");
+  const currentYear = useCurrentYear();
 
   const minutes = Math.max(
     5,
@@ -65,11 +67,11 @@ export function ConsentBuilder({
       `Исследование проводится с опорой на Этический кодекс психолога (РПО).`,
       ``,
       isMinor
-        ? `ПОДТВЕРЖДЕНИЕ (для участников до 18 лет):\nЯ, родитель / законный представитель участника, ознакомлен(а) с условиями исследования и даю согласие на добровольное участие ребёнка (при его собственном согласии).\nПодпись: ___________________   Дата: «___» __________ 202__ г.`
-        : `ПОДТВЕРЖДЕНИЕ УЧАСТНИКА:\nНажимая «Согласен(на)» или ставя подпись ниже, я подтверждаю, что мне исполнилось 18 лет, я прочитал(а) информацию выше, получил(а) ответы на вопросы и добровольно соглашаюсь участвовать.\nПодпись / отметка: ___________________   Дата: «___» __________ 202__ г.`,
+        ? `ПОДТВЕРЖДЕНИЕ (для участников до 18 лет):\nЯ, родитель / законный представитель участника, ознакомлен(а) с условиями исследования и даю согласие на добровольное участие ребёнка (при его собственном согласии).\nПодпись: ___________________   Дата: «___» __________ ${currentYear} г.`
+        : `ПОДТВЕРЖДЕНИЕ УЧАСТНИКА:\nНажимая «Согласен(на)» или ставя подпись ниже, я подтверждаю, что мне исполнилось 18 лет, я прочитал(а) информацию выше, получил(а) ответы на вопросы и добровольно соглашаюсь участвовать.\nПодпись / отметка: ___________________   Дата: «___» __________ ${currentYear} г.`,
     ];
     return blocks.filter((line, idx, arr) => !(line === "" && arr[idx - 1] === "")).join("\n");
-  }, [project, minutes, isAnonymous, isMinor, hasDebriefing, hasRecording, contact]);
+  }, [project, minutes, isAnonymous, isMinor, hasDebriefing, hasRecording, contact, currentYear]);
 
   async function copyDraft() {
     try {

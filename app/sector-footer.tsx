@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { CurrentYear } from "./current-year";
 import type { ShellProps } from "./navigation";
 import { workflowPhases } from "./workflow";
 
@@ -24,7 +25,9 @@ export function SectorFooter({ go, open }: Pick<ShellProps, "go" | "open">) {
               Среда проектирования эмпирических исследований: гипотезы, схема переменных, выборка, протокол и аудит связности.
             </p>
           </div>
-          <span className="sector-footer-edition">METHOD / 2026</span>
+          <span className="sector-footer-edition">
+            METHOD / <CurrentYear />
+          </span>
         </div>
         <div className="sector-footer-grid">
           <div>
@@ -64,10 +67,13 @@ export function SectorFooter({ go, open }: Pick<ShellProps, "go" | "open">) {
           </div>
         </div>
         <div className="sector-footer-bottom">
-          <a href="https://t.me/speway" target="_blank" rel="noreferrer">
-            spw · @speway
-            <ArrowUpRight aria-hidden="true" />
-          </a>
+          <div style={{ display: "flex", alignItems: "center", gap: "18px", flexWrap: "wrap" }}>
+            <span>© <CurrentYear /> Конструктор исследования</span>
+            <a href="https://t.me/speway" target="_blank" rel="noreferrer">
+              spw · @speway
+              <ArrowUpRight aria-hidden="true" />
+            </a>
+          </div>
           <strong>
             Не используйте формулировки и решения без проверки и одобрения научного руководителя.
           </strong>

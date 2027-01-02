@@ -1,10 +1,12 @@
 import { ArrowRight, Check, CircleHelp, LibraryBig, Plus, Trash2 } from "lucide-react";
+import { useCurrentYear } from "../current-year";
 import { theoryFrameworks } from "../research-data";
 import { evidenceHealth } from "../research-metrics";
 import { EvidenceItem, uid, StepProps } from "../project";
 import { Field, SectionHead, revealEditor } from "../ui";
 
 export function EvidenceStep({ project, update }: StepProps) {
+  const currentYear = useCurrentYear();
   const databases = ["ИСТИНА МГУ", "eLIBRARY", "Google Scholar", "PsycINFO", "PubMed", "CyberLeninka"];
   const toggle = (item: string) =>
     update(
@@ -24,7 +26,7 @@ export function EvidenceStep({ project, update }: StepProps) {
       {
         id: uid(),
         citation: "",
-        year: new Date().getFullYear(),
+        year: currentYear,
         design: "",
         sample: "",
         finding: "",
@@ -217,7 +219,7 @@ export function EvidenceStep({ project, update }: StepProps) {
                 <input
                   type="number"
                   min={1900}
-                  max={new Date().getFullYear()}
+                  max={currentYear}
                   value={item.year}
                   onChange={(event) => setEvidence(item.id, { year: Number(event.target.value) })}
                 />
